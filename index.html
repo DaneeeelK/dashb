@@ -106,7 +106,7 @@
     <script>
         async function getStatus() {
             try {
-                const url = 'https://storage.googleapis.com/perps_bots_data/status.json?nocache=' + new Date().getTime();
+                const url = 'https://storage.googleapis.com/perps_data/status.json?nocache=' + new Date().getTime();
                 const response = await fetch(url);
                 const data = await response.json();
                 
