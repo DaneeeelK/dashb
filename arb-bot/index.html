@@ -9,13 +9,12 @@
 </head>
 <body class="page-wrapper">
 
-  <!-- Закрепленный верхний статус-бар -->
+  <!-- Sticky top status bar -->
   <header class="status-bar" aria-label="Live System Telemetry">
     <div class="status-bar__inner">
       <div class="status-bar__left">
         <a href="../" class="back-link">← Projects</a>
         <span class="project-badge">ARB-BOT</span>
-        <span class="pair-badge" id="target-pair">PAIR: LOADING...</span>
       </div>
 
       <div class="status-services" id="status-services">
@@ -28,7 +27,7 @@
     </div>
   </header>
 
-  <!-- Навигация по слайдам (вкладки) -->
+  <!-- Slide navigation tabs -->
   <nav class="slide-tabs-bar" aria-label="Slides navigation">
     <div class="slide-tabs" role="tablist">
       <button class="slide-tab is-active" data-slide="0" role="tab" aria-selected="true">1. Overview &amp; Data Flow</button>
@@ -39,10 +38,10 @@
     </div>
   </nav>
 
-  <!-- Контейнер слайдов -->
+  <!-- Slides container -->
   <main class="slides-viewport">
 
-    <!-- СЛАЙД 1: Overview & Data Flow -->
+    <!-- SLIDE 1: Overview & Data Flow -->
     <section class="slide is-active" data-slide-index="0">
       <div class="slide__header">
         <h1 class="slide__title">Overview &amp; Data Flow</h1>
@@ -50,7 +49,7 @@
 
       <div class="card-block">
         <h2 class="block-title">TL;DR</h2>
-        <p class="placeholder-text">[Здесь будет краткое описание проекта в 2–3 предложения]</p>
+        <p class="placeholder-text">[Project summary in 2-3 sentences will go here]</p>
       </div>
 
       <div class="card-block">
@@ -71,7 +70,7 @@
           <button class="pipeline-node" data-node="pbi">Power BI</button>
         </div>
         <div class="pipeline-details" id="pipeline-details">
-          <strong>WebSocket Tickers:</strong> [Таблица / файл, колонки, частота обновления — заполним на следующем шаге]
+          <strong>WebSocket Tickers:</strong> [File/table name, columns, update frequency -- to be filled]
         </div>
       </div>
 
@@ -82,36 +81,24 @@
       </div>
     </section>
 
-    <!-- СЛАЙД 2: Scale & Telemetry -->
+    <!-- SLIDE 2: Scale & Telemetry -->
     <section class="slide" data-slide-index="1">
       <div class="slide__header">
         <h1 class="slide__title">Data Pipeline Scale &amp; Telemetry</h1>
       </div>
 
-      <div class="kpi-grid kpi-grid--3">
-        <div class="kpi-card kpi-card--blue">
-          <div class="kpi-card__value">--</div>
-          <div class="kpi-card__label">Total Rows</div>
-        </div>
-        <div class="kpi-card kpi-card--green">
-          <div class="kpi-card__value">--</div>
-          <div class="kpi-card__label">Data Volume (GB)</div>
-        </div>
-        <div class="kpi-card kpi-card--yellow">
-          <div class="kpi-card__value">--</div>
-          <div class="kpi-card__label">Runtime (Hours)</div>
-        </div>
-      </div>
-
-      <div class="dashboard-box">
-        <div class="dashboard-placeholder">
-          [Power BI / Daily Ticks &amp; Telemetry]
-        </div>
-        <p class="data-lineage">Data Lineage: [Source CSV / Bot name — заполним позже]</p>
+      <div class="dashboard-box dashboard-box--centered">
+        <iframe
+          class="pbi-iframe pbi-iframe--4-3"
+          title="Data Pipeline Scale & Telemetry"
+          data-src="https://app.powerbi.com/view?r=eyJrIjoiYWM0Y2U4M2MtYTNkMy00NzE1LTlkYzItYmE1NjVlYjVjMmNhIiwidCI6IjZhM2Q2MmExLWY5YjYtNGRiNC05ZWMxLTQwMDM3MmQ4NjhjMCIsImMiOjl9"
+          allowfullscreen="true"
+        ></iframe>
+        <p class="data-lineage">Data Lineage: [Source CSV / Bot name -- to be filled]</p>
       </div>
     </section>
 
-    <!-- СЛАЙД 3: Live Execution -->
+    <!-- SLIDE 3: Live Execution -->
     <section class="slide" data-slide-index="2">
       <div class="slide__header">
         <h1 class="slide__title">Live Execution &amp; Trade Analytics</h1>
@@ -148,11 +135,11 @@
         <div class="dashboard-placeholder">
           [Power BI / Spreads &amp; Orders Chart]
         </div>
-        <p class="data-lineage">Data Lineage: [Source CSV / Bot name — заполним позже]</p>
+        <p class="data-lineage">Data Lineage: [Source CSV / Bot name -- to be filled]</p>
       </div>
     </section>
 
-    <!-- СЛАЙД 4: Orders & Strategies -->
+    <!-- SLIDE 4: Orders & Strategies -->
     <section class="slide" data-slide-index="3">
       <div class="slide__header">
         <h1 class="slide__title">Orders &amp; Strategies</h1>
@@ -162,11 +149,11 @@
         <div class="dashboard-placeholder">
           [Power BI / Order Statuses &amp; Selection Strategies]
         </div>
-        <p class="data-lineage">Data Lineage: [Source CSV / Bot name — заполним позже]</p>
+        <p class="data-lineage">Data Lineage: [Source CSV / Bot name -- to be filled]</p>
       </div>
     </section>
 
-    <!-- СЛАЙД 5: Skills & Impact -->
+    <!-- SLIDE 5: Skills & Impact -->
     <section class="slide" data-slide-index="4">
       <div class="slide__header">
         <h1 class="slide__title">Tech Stack, Skills &amp; Outcomes</h1>
@@ -174,16 +161,16 @@
 
       <div class="card-block">
         <h2 class="block-title">Tools &amp; Stack</h2>
-        <p class="placeholder-text">[SQL (PostgreSQL), Python, Pandas, Power BI, WebSockets, GCS — оформим тегами и блоками]</p>
+        <p class="placeholder-text">[SQL (PostgreSQL), Python, Pandas, Power BI, WebSockets, GCS -- to be formatted with tags]</p>
       </div>
 
       <div class="card-block">
         <h2 class="block-title">Key Achievements &amp; KPIs</h2>
-        <p class="placeholder-text">[Итоги и результаты проекта]</p>
+        <p class="placeholder-text">[Project outcomes and KPIs will go here]</p>
       </div>
     </section>
 
-    <!-- Кнопки Назад / Далее -->
+    <!-- Prev / Next controls -->
     <div class="slide-controls">
       <button class="nav-btn" id="prev-slide" type="button">← Prev</button>
       <span class="slide-counter" id="slide-counter">1 / 5</span>
@@ -192,10 +179,10 @@
 
   </main>
 
-  <!-- Постоянный футер -->
+  <!-- Persistent footer -->
   <footer class="site-footer">
     <div class="site-footer__links">
-      <a href="https://www.linkedin.com/in/daniil-kuznetcov-b967b6334/" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
+      <a href="https://www.linkedin.com/in/YOUR_LINKEDIN_ID" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
       <a href="https://github.com/DaneeeelK" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
     </div>
   </footer>
