@@ -186,15 +186,16 @@ async function initPipelineDiagram() {
     startOnLoad: false,
     theme: "base",
     themeVariables: {
-      fontSize: "15px"
+      fontSize: "22px"
     },
     securityLevel: "loose",
     flowchart: {
       useMaxWidth: true,
       htmlLabels: true,
       curve: "basis",
-      nodeSpacing: 32,
-      rankSpacing: 52
+      nodeSpacing: 24,
+      rankSpacing: 38,
+      padding: 12
     }
   });
 
