@@ -383,7 +383,19 @@
   height: clamp(540px, 72vh, 860px);
   display: block;
 }
+.pbi-iframe--cards {
+  width: 100%;
+  max-width: 800px;
+  height: 410px;
+  margin: 0 auto;
+  display: block;
+}
 
+.pbi-iframe--16-9 {
+  width: 100%;
+  height: clamp(500px, 68vh, 740px);
+  display: block;
+}
 .data-lineage {
   font-size: 12px;
   color: var(--text-muted);
@@ -434,8 +446,13 @@
   }
 
   .pbi-iframe,
-  .pbi-iframe--4-3 {
-    height: 420px;
+  .pbi-iframe--4-3,
+  .pbi-iframe--16-9 {
+    height: 380px;
+  }
+
+  .pbi-iframe--cards {
+    height: 280px;
   }
 }
 
