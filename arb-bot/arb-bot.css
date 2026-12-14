@@ -154,7 +154,7 @@
 .slides-viewport {
   flex: 1;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1620px;
   margin: 0 auto;
   padding: 28px 20px 36px;
   display: flex;
@@ -349,6 +349,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-width: 1200px; 
+  width: 100%; 
+  margin: 0 auto;
 }
 
 .dashboard-box--centered {
@@ -454,7 +457,7 @@
 .mermaid-wrapper svg {
   max-width: 100%;
   height: auto;
-  min-width: 760px;
+  min-width: 1220px;
 }
 
 .mermaid-wrapper .node {
@@ -487,12 +490,88 @@
   margin-bottom: 4px;
   font-size: 13px;
 }
+/* Slide 1 top layout: stacked buttons + TL;DR */
+.slide1-top {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.action-buttons--stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 240px;
+  flex-shrink: 0;
+}
+
+.action-buttons--stacked .action-btn {
+  text-align: left;
+  width: 100%;
+}
+
+.action-btn.is-active {
+  outline: 2px solid #3b82f6;
+  font-weight: 600;
+}
+
+.slide1-tldr {
+  flex: 1;
+}
+
+/* Pipeline header with details on the opposite side */
+.pipeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.pipeline-header .block-title {
+  margin-bottom: 0;
+}
+
+.pipeline-details {
+  background-color: #fafafa;
+  border-left: 3px solid var(--pastel-blue);
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--text-main);
+  max-width: 680px;
+}
+
+/* Larger Mermaid diagram */
+.mermaid-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.mermaid-wrapper .mermaid {
+  margin: 0;
+  background: transparent;
+}
+
+.mermaid-wrapper svg {
+  width: 100%;
+  min-width: 1220px;
+  height: auto;
+}
 @media (max-width: 768px) {
   .kpi-grid--3,
   .kpi-grid--6 {
     grid-template-columns: repeat(2, 1fr);
   }
+  .slide1-top {
+    flex-direction: column;
+  }
 
+  .action-buttons--stacked {
+    width: 100%;
+  }
   .pbi-iframe,
   .pbi-iframe--4-3,
   .pbi-iframe--16-9 {
