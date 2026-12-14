@@ -8,7 +8,7 @@ const counterEl = document.getElementById("slide-counter");
 
 let currentSlide = 0;
 
-// --- Навигация по слайдам ---
+// --- Slide navigation ---
 function goToSlide(newIndex) {
   if (newIndex < 0 || newIndex >= slides.length || newIndex === currentSlide) {
     return;
@@ -27,7 +27,7 @@ function goToSlide(newIndex) {
   tabs[currentSlide].classList.add("is-active");
   tabs[currentSlide].setAttribute("aria-selected", "true");
 
-  // Ленивая подгрузка Power BI iframe (когда добавим ссылки)
+  // Lazy-load Power BI iframes when slide becomes active
   const lazyIframes = activeSlide.querySelectorAll("iframe[data-src]");
   lazyIframes.forEach((iframe) => {
     if (!iframe.src) {
@@ -61,15 +61,15 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// --- Интерактивная схема Data Flow (заглушки) ---
+// --- Interactive Data Flow ---
 const pipelineDescriptions = {
-  ws: "<strong>WebSocket Tickers:</strong> [Файл/таблица, колонки, частота — заполним позже]",
-  csv: "<strong>CSV:</strong> [Файл/таблица, колонки, частота — заполним позже]",
-  pg: "<strong>PostgreSQL ETL:</strong> [Файл/таблица, колонки, частота — заполним позже]",
-  scorer: "<strong>Token Scorer:</strong> [Файл/таблица, колонки, частота — заполним позже]",
-  bot: "<strong>Execution Bot:</strong> [Файл/таблица, колонки, частота — заполним позже]",
-  gcs: "<strong>GCS:</strong> [Файл/таблица, колонки, частота — заполним позже]",
-  pbi: "<strong>Power BI:</strong> [Файл/таблица, колонки, частота — заполним позже]"
+  ws: "<strong>WebSocket Tickers:</strong> [File/table name, columns, update frequency -- to be filled]",
+  csv: "<strong>CSV:</strong> [File/table name, columns, update frequency -- to be filled]",
+  pg: "<strong>PostgreSQL ETL:</strong> [File/table name, columns, update frequency -- to be filled]",
+  scorer: "<strong>Token Scorer:</strong> [File/table name, columns, update frequency -- to be filled]",
+  bot: "<strong>Execution Bot:</strong> [File/table name, columns, update frequency -- to be filled]",
+  gcs: "<strong>GCS:</strong> [File/table name, columns, update frequency -- to be filled]",
+  pbi: "<strong>Power BI:</strong> [File/table name, columns, update frequency -- to be filled]"
 };
 
 const pipelineNodes = document.querySelectorAll(".pipeline-node");
@@ -83,9 +83,8 @@ pipelineNodes.forEach((node) => {
   });
 });
 
-// --- Живой статус-бар ---
+// --- Live status bar ---
 async function fetchStatus() {
-  const pairEl = document.getElementById("target-pair");
   const servicesEl = document.getElementById("status-services");
   const syncEl = document.getElementById("last-sync");
 
@@ -95,7 +94,6 @@ async function fetchStatus() {
 
     const data = await response.json();
 
-    pairEl.textContent = `PAIR: ${data.target_pair || "IDLE"}`;
     syncEl.textContent = `LAST SYNC: ${data.last_update || "--"}`;
 
     servicesEl.innerHTML = "";
@@ -109,7 +107,6 @@ async function fetchStatus() {
       servicesEl.appendChild(pill);
     });
   } catch (err) {
-    pairEl.textContent = "PAIR: --";
     syncEl.textContent = "LAST SYNC: CONNECTION ERROR";
     servicesEl.innerHTML = `<span class="service-pill service-pill--offline"><span class="service-dot"></span>Telemetry unavailable</span>`;
   }
