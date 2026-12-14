@@ -438,7 +438,55 @@
   color: var(--text-muted);
   font-weight: 500;
 }
+/* Mermaid diagram & tooltips */
+.mermaid-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  padding: 12px 4px;
+  margin-bottom: 12px;
+}
 
+.mermaid-wrapper .mermaid {
+  margin: 0;
+  background: transparent;
+}
+
+.mermaid-wrapper svg {
+  max-width: 100%;
+  height: auto;
+  min-width: 760px;
+}
+
+.mermaid-wrapper .node {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.mermaid-wrapper .node:hover {
+  opacity: 0.82;
+}
+
+.mermaid-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 300px;
+  background-color: #ffffff;
+  color: var(--text-main);
+  border: 1px solid #d1d5db;
+  border-left: 3px solid var(--pastel-blue);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.mermaid-tooltip strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
 @media (max-width: 768px) {
   .kpi-grid--3,
   .kpi-grid--6 {
