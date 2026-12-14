@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arb-bot — DaneeeelK Portfolio</title>
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="arb-bot.css" />
+</head>
+<body class="page-wrapper">
+
+  <!-- Закрепленный верхний статус-бар -->
+  <header class="status-bar" aria-label="Live System Telemetry">
+    <div class="status-bar__inner">
+      <div class="status-bar__left">
+        <a href="../" class="back-link">← Projects</a>
+        <span class="project-badge">ARB-BOT</span>
+        <span class="pair-badge" id="target-pair">PAIR: LOADING...</span>
+      </div>
+
+      <div class="status-services" id="status-services">
+        <span class="service-pill service-pill--loading">Loading services...</span>
+      </div>
+
+      <div class="status-bar__right">
+        <span class="sync-time" id="last-sync">LAST SYNC: --</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Навигация по слайдам (вкладки) -->
+  <nav class="slide-tabs-bar" aria-label="Slides navigation">
+    <div class="slide-tabs" role="tablist">
+      <button class="slide-tab is-active" data-slide="0" role="tab" aria-selected="true">1. Overview &amp; Data Flow</button>
+      <button class="slide-tab" data-slide="1" role="tab" aria-selected="false">2. Scale &amp; Telemetry</button>
+      <button class="slide-tab" data-slide="2" role="tab" aria-selected="false">3. Live Execution</button>
+      <button class="slide-tab" data-slide="3" role="tab" aria-selected="false">4. Orders &amp; Strategies</button>
+      <button class="slide-tab" data-slide="4" role="tab" aria-selected="false">5. Skills &amp; Impact</button>
+    </div>
+  </nav>
+
+  <!-- Контейнер слайдов -->
+  <main class="slides-viewport">
+
+    <!-- СЛАЙД 1: Overview & Data Flow -->
+    <section class="slide is-active" data-slide-index="0">
+      <div class="slide__header">
+        <h1 class="slide__title">Overview &amp; Data Flow</h1>
+      </div>
+
+      <div class="card-block">
+        <h2 class="block-title">TL;DR</h2>
+        <p class="placeholder-text">[Здесь будет краткое описание проекта в 2–3 предложения]</p>
+      </div>
+
+      <div class="card-block">
+        <h2 class="block-title">Interactive Data Pipeline</h2>
+        <div class="pipeline-flow" id="pipeline-flow">
+          <button class="pipeline-node is-selected" data-node="ws">WebSocket Tickers</button>
+          <span class="pipeline-arrow">→</span>
+          <button class="pipeline-node" data-node="csv">CSV</button>
+          <span class="pipeline-arrow">→</span>
+          <button class="pipeline-node" data-node="pg">PostgreSQL ETL</button>
+          <span class="pipeline-arrow">→</span>
+          <button class="pipeline-node" data-node="scorer">Token Scorer</button>
+          <span class="pipeline-arrow">→</span>
+          <button class="pipeline-node" data-node="bot">Execution Bot</button>
+          <span class="pipeline-arrow">→</span>
+          <button class="pipeline-node" data-node="gcs">GCS</button>
+          <span class="pipeline-arrow">→</span>
+          <button class="pipeline-node" data-node="pbi">Power BI</button>
+        </div>
+        <div class="pipeline-details" id="pipeline-details">
+          <strong>WebSocket Tickers:</strong> [Таблица / файл, колонки, частота обновления — заполним на следующем шаге]
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="action-btn action-btn--blue" type="button">Detailed Architecture</button>
+        <button class="action-btn action-btn--purple" type="button">Engineering Case Studies</button>
+        <a class="action-btn action-btn--gray" href="https://github.com/DaneeeelK" target="_blank" rel="noopener noreferrer">SQL &amp; Code on GitHub</a>
+      </div>
+    </section>
+
+    <!-- СЛАЙД 2: Scale & Telemetry -->
+    <section class="slide" data-slide-index="1">
+      <div class="slide__header">
+        <h1 class="slide__title">Data Pipeline Scale &amp; Telemetry</h1>
+      </div>
+
+      <div class="kpi-grid kpi-grid--3">
+        <div class="kpi-card kpi-card--blue">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Total Rows</div>
+        </div>
+        <div class="kpi-card kpi-card--green">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Data Volume (GB)</div>
+        </div>
+        <div class="kpi-card kpi-card--yellow">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Runtime (Hours)</div>
+        </div>
+      </div>
+
+      <div class="dashboard-box">
+        <div class="dashboard-placeholder">
+          [Power BI / Daily Ticks &amp; Telemetry]
+        </div>
+        <p class="data-lineage">Data Lineage: [Source CSV / Bot name — заполним позже]</p>
+      </div>
+    </section>
+
+    <!-- СЛАЙД 3: Live Execution -->
+    <section class="slide" data-slide-index="2">
+      <div class="slide__header">
+        <h1 class="slide__title">Live Execution &amp; Trade Analytics</h1>
+      </div>
+
+      <div class="kpi-grid kpi-grid--6">
+        <div class="kpi-card kpi-card--blue">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Total orders sent</div>
+        </div>
+        <div class="kpi-card kpi-card--gray">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Orders cancelled</div>
+        </div>
+        <div class="kpi-card kpi-card--red">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Orders rejected</div>
+        </div>
+        <div class="kpi-card kpi-card--green">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Orders filled</div>
+        </div>
+        <div class="kpi-card kpi-card--yellow">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Daily Volume</div>
+        </div>
+        <div class="kpi-card kpi-card--purple">
+          <div class="kpi-card__value">--</div>
+          <div class="kpi-card__label">Average Realized Spread</div>
+        </div>
+      </div>
+
+      <div class="dashboard-box">
+        <div class="dashboard-placeholder">
+          [Power BI / Spreads &amp; Orders Chart]
+        </div>
+        <p class="data-lineage">Data Lineage: [Source CSV / Bot name — заполним позже]</p>
+      </div>
+    </section>
+
+    <!-- СЛАЙД 4: Orders & Strategies -->
+    <section class="slide" data-slide-index="3">
+      <div class="slide__header">
+        <h1 class="slide__title">Orders &amp; Strategies</h1>
+      </div>
+
+      <div class="dashboard-box">
+        <div class="dashboard-placeholder">
+          [Power BI / Order Statuses &amp; Selection Strategies]
+        </div>
+        <p class="data-lineage">Data Lineage: [Source CSV / Bot name — заполним позже]</p>
+      </div>
+    </section>
+
+    <!-- СЛАЙД 5: Skills & Impact -->
+    <section class="slide" data-slide-index="4">
+      <div class="slide__header">
+        <h1 class="slide__title">Tech Stack, Skills &amp; Outcomes</h1>
+      </div>
+
+      <div class="card-block">
+        <h2 class="block-title">Tools &amp; Stack</h2>
+        <p class="placeholder-text">[SQL (PostgreSQL), Python, Pandas, Power BI, WebSockets, GCS — оформим тегами и блоками]</p>
+      </div>
+
+      <div class="card-block">
+        <h2 class="block-title">Key Achievements &amp; KPIs</h2>
+        <p class="placeholder-text">[Итоги и результаты проекта]</p>
+      </div>
+    </section>
+
+    <!-- Кнопки Назад / Далее -->
+    <div class="slide-controls">
+      <button class="nav-btn" id="prev-slide" type="button">← Prev</button>
+      <span class="slide-counter" id="slide-counter">1 / 5</span>
+      <button class="nav-btn" id="next-slide" type="button">Next →</button>
+    </div>
+
+  </main>
+
+  <!-- Постоянный футер -->
+  <footer class="site-footer">
+    <div class="site-footer__links">
+      <a href="https://www.linkedin.com/in/daniil-kuznetcov-b967b6334/" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
+      <a href="https://github.com/DaneeeelK" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
