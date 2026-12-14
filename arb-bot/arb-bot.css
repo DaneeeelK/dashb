@@ -1,0 +1,434 @@
+/* Верхний закрепленный статус-бар */
+.status-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-light);
+  padding: 10px 20px;
+}
+
+.status-bar__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.status-bar__left,
+.status-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.back-link {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.back-link:hover {
+  background-color: #f4f4f4;
+  color: var(--text-main);
+}
+
+.project-badge {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background-color: var(--pastel-blue);
+  color: var(--text-main);
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+.pair-badge {
+  font-size: 12px;
+  font-weight: 600;
+  background-color: #f3f4f6;
+  color: var(--text-main);
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+.status-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.service-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--text-main);
+}
+
+.service-pill--online {
+  background-color: var(--pastel-green);
+}
+
+.service-pill--offline {
+  background-color: var(--pastel-red);
+}
+
+.service-pill--loading {
+  background-color: var(--pastel-gray);
+  color: var(--text-muted);
+}
+
+.service-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.service-pill--online .service-dot {
+  background-color: #16a34a;
+}
+
+.service-pill--offline .service-dot {
+  background-color: #dc2626;
+}
+
+.sync-time {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Вкладки слайдов */
+.slide-tabs-bar {
+  background-color: #fafafa;
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 20px;
+}
+
+.slide-tabs {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.slide-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.slide-tab:hover {
+  background-color: #efefef;
+  color: var(--text-main);
+}
+
+.slide-tab.is-active {
+  background-color: var(--pastel-blue);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+/* Основная область слайдов */
+.slides-viewport {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 20px 36px;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.slide {
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+}
+
+.slide.is-active {
+  display: flex;
+}
+
+/* Анимация перелистывания ("байсикл-кик") */
+.slide.kick-right {
+  animation: kickFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide.kick-left {
+  animation: kickFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes kickFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(48px) skewX(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(0);
+  }
+}
+
+@keyframes kickFromLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-48px) skewX(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(0);
+  }
+}
+
+.slide__title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.card-block {
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 18px 20px;
+  background-color: #ffffff;
+}
+
+.block-title {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.placeholder-text {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Интерактивный Data Flow */
+.pipeline-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pipeline-node {
+  border: 1px solid #e0e0e0;
+  background-color: #f9fafb;
+  color: var(--text-main);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.pipeline-node:hover {
+  background-color: var(--pastel-blue);
+}
+
+.pipeline-node.is-selected {
+  background-color: var(--pastel-blue);
+  border-color: #8cc4f5;
+  font-weight: 600;
+}
+
+.pipeline-arrow {
+  color: #999999;
+  font-size: 14px;
+}
+
+.pipeline-details {
+  background-color: #fafafa;
+  border-left: 3px solid var(--pastel-blue);
+  padding: 12px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+/* Кнопки на 1 слайде */
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.action-btn {
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-main);
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.action-btn:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.action-btn--blue { background-color: var(--pastel-blue); }
+.action-btn--purple { background-color: var(--pastel-purple); }
+.action-btn--gray { background-color: var(--pastel-gray); }
+
+/* KPI карточки в стиле скриншота */
+.kpi-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.kpi-grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.kpi-grid--6 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.kpi-card {
+  border-radius: 6px;
+  padding: 18px 16px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.kpi-card--blue { background-color: var(--pastel-blue); }
+.kpi-card--gray { background-color: var(--pastel-gray); }
+.kpi-card--red { background-color: var(--pastel-red); }
+.kpi-card--green { background-color: var(--pastel-green); }
+.kpi-card--yellow { background-color: var(--pastel-yellow); }
+.kpi-card--purple { background-color: var(--pastel-purple); }
+
+.kpi-card__value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111111;
+  margin-bottom: 4px;
+}
+
+.kpi-card__label {
+  font-size: 13px;
+  color: #555555;
+}
+
+/* Место под Power BI и Data Lineage */
+.dashboard-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dashboard-placeholder {
+  width: 100%;
+  min-height: 380px;
+  border: 2px dashed #dcdcdc;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888888;
+  font-size: 14px;
+  background-color: #fafafa;
+}
+
+.pbi-iframe {
+  width: 100%;
+  height: 540px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.data-lineage {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding-left: 2px;
+}
+
+/* Нижняя панель переключения слайдов */
+.slide-controls {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-btn {
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: var(--text-main);
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background-color: var(--pastel-blue);
+}
+
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.slide-counter {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .kpi-grid--3,
+  .kpi-grid--6 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pbi-iframe {
+    height: 400px;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid--3,
+  .kpi-grid--6 {
+    grid-template-columns: 1fr;
+  }
+}
