@@ -1,4 +1,4 @@
-/* Верхний закрепленный статус-бар */
+/* Sticky top status bar */
 .status-bar {
   position: sticky;
   top: 0;
@@ -110,7 +110,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Вкладки слайдов */
+/* Slide navigation tabs */
 .slide-tabs-bar {
   background-color: #fafafa;
   border-bottom: 1px solid var(--border-light);
@@ -150,7 +150,7 @@
   font-weight: 600;
 }
 
-/* Основная область слайдов */
+/* Main slides viewport */
 .slides-viewport {
   flex: 1;
   width: 100%;
@@ -173,7 +173,7 @@
   display: flex;
 }
 
-/* Анимация перелистывания ("байсикл-кик") */
+/* Slide transition animations */
 .slide.kick-right {
   animation: kickFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -231,7 +231,7 @@
   color: var(--text-muted);
 }
 
-/* Интерактивный Data Flow */
+/* Interactive Data Flow */
 .pipeline-flow {
   display: flex;
   flex-wrap: wrap;
@@ -276,7 +276,7 @@
   color: var(--text-main);
 }
 
-/* Кнопки на 1 слайде */
+/* Action buttons on Slide 1 */
 .action-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -304,7 +304,7 @@
 .action-btn--purple { background-color: var(--pastel-purple); }
 .action-btn--gray { background-color: var(--pastel-gray); }
 
-/* KPI карточки в стиле скриншота */
+/* Pastel KPI cards */
 .kpi-grid {
   display: grid;
   gap: 14px;
@@ -344,11 +344,17 @@
   color: #555555;
 }
 
-/* Место под Power BI и Data Lineage */
+/* Power BI container and Data Lineage */
 .dashboard-box {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.dashboard-box--centered {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .dashboard-placeholder {
@@ -372,13 +378,19 @@
   background: #ffffff;
 }
 
+.pbi-iframe--4-3 {
+  width: 100%;
+  height: clamp(540px, 72vh, 860px);
+  display: block;
+}
+
 .data-lineage {
   font-size: 12px;
   color: var(--text-muted);
   padding-left: 2px;
 }
 
-/* Нижняя панель переключения слайдов */
+/* Bottom slide controls */
 .slide-controls {
   margin-top: 28px;
   padding-top: 16px;
@@ -421,8 +433,9 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .pbi-iframe {
-    height: 400px;
+  .pbi-iframe,
+  .pbi-iframe--4-3 {
+    height: 420px;
   }
 }
 
