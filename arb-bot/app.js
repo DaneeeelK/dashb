@@ -186,7 +186,7 @@ async function initPipelineDiagram() {
     startOnLoad: false,
     theme: "base",
     themeVariables: {
-      fontSize: "22px"
+      fontSize: "26px"
     },
     securityLevel: "loose",
     flowchart: {
