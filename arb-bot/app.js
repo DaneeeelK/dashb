@@ -61,27 +61,142 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// --- Interactive Data Flow ---
-const pipelineDescriptions = {
-  ws: "<strong>WebSocket Tickers:</strong> [File/table name, columns, update frequency -- to be filled]",
-  csv: "<strong>CSV:</strong> [File/table name, columns, update frequency -- to be filled]",
-  pg: "<strong>PostgreSQL ETL:</strong> [File/table name, columns, update frequency -- to be filled]",
-  scorer: "<strong>Token Scorer:</strong> [File/table name, columns, update frequency -- to be filled]",
-  bot: "<strong>Execution Bot:</strong> [File/table name, columns, update frequency -- to be filled]",
-  gcs: "<strong>GCS:</strong> [File/table name, columns, update frequency -- to be filled]",
-  pbi: "<strong>Power BI:</strong> [File/table name, columns, update frequency -- to be filled]"
+// --- Interactive Mermaid Data Flow & Tooltips ---
+const nodeDescriptions = {
+  EX: {
+    title: "Backpack & Extended",
+    text: "Live WebSocket streams & REST API market data."
+  },
+  B_TBE: {
+    title: "ticker_b_e.py",
+    text: "Collects market ticks across pairs. [Add frequency / details]"
+  },
+  B_CTT: {
+    title: "current_token_ticker.py",
+    text: "Streams high-frequency ticks for the active token."
+  },
+  B_ANZ: {
+    title: "analyzer.py",
+    text: "Evaluates spreads, resets tickers, and triggers token selection."
+  },
+  B_TC: {
+    title: "token_chooser.py",
+    text: "Scores and selects the optimal trading pair."
+  },
+  B_BOT: {
+    title: "be_bot.py",
+    text: "Execution bot placing and managing arbitrage orders."
+  },
+  B_IA: {
+    title: "intraday_analytics.py",
+    text: "Aggregates top-5 intraday token performance every 15 min."
+  },
+  B_SYNC: {
+    title: "sync_to_cloud.py",
+    text: "Syncs CSV logs and telemetry to Cloud Bucket."
+  },
+  F_TBE: {
+    title: "ticks_b_e.csv",
+    text: "Raw market ticks. [Add columns / update rate]"
+  },
+  F_CTT: {
+    title: "current_token_ticks.csv",
+    text: "Active pair tick buffer. [Add columns / update rate]"
+  },
+  F_TOKENS_ARC: {
+    title: "tokens_archive.csv",
+    text: "Historical archive of analyzed tokens."
+  },
+  F_TEL: {
+    title: "pipeline_telemetry.csv",
+    text: "Pipeline health and runtime telemetry logs."
+  },
+  F_INT: {
+    title: "intraday_top5_performance.csv",
+    text: "Current intraday top-5 token metrics."
+  },
+  F_INT_ARC: {
+    title: "intraday_top5_performance_archive.csv",
+    text: "Historical archive of top-5 intraday snapshots."
+  },
+  F_SEL: {
+    title: "selected_token_stats.csv",
+    text: "Stats for the currently selected trading pair."
+  },
+  F_FULL: {
+    title: "full_logs.csv",
+    text: "Complete execution and order log."
+  },
+  F_LIVE: {
+    title: "live_trade_logs.csv",
+    text: "Filtered live trade events synced to cloud."
+  },
+  GCS: {
+    title: "Cloud Bucket (GCS)",
+    text: "Stores: current_token_ticks, live_trade_logs, selected_token_stats, tokens_archive, pipeline_telemetry, intraday_top5_performance."
+  },
+  PBI: {
+    title: "Power BI Dashboards",
+    text: "Public interactive reports visualizing telemetry and trades."
+  }
 };
 
-const pipelineNodes = document.querySelectorAll(".pipeline-node");
-const pipelineDetails = document.getElementById("pipeline-details");
+async function initPipelineDiagram() {
+  if (typeof mermaid === "undefined") return;
 
-pipelineNodes.forEach((node) => {
-  node.addEventListener("click", () => {
-    pipelineNodes.forEach((n) => n.classList.remove("is-selected"));
-    node.classList.add("is-selected");
-    pipelineDetails.innerHTML = pipelineDescriptions[node.dataset.node] || "";
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "loose",
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: "basis"
+    }
   });
-});
+
+  await mermaid.run({ querySelector: ".mermaid" });
+
+  const tooltip = document.getElementById("mermaid-tooltip");
+  const detailsBox = document.getElementById("pipeline-details");
+  const svgNodes = document.querySelectorAll(".mermaid-wrapper .node");
+
+  svgNodes.forEach((nodeEl) => {
+    const match = nodeEl.id.match(/^flowchart-([A-Z0-9_]+)-\d+$/);
+    if (!match) return;
+
+    const info = nodeDescriptions[match[1]];
+    if (!info) return;
+
+    // Hover: show floating tooltip
+    nodeEl.addEventListener("mouseenter", (e) => {
+      tooltip.innerHTML = `<strong>${info.title}</strong>${info.text}`;
+      tooltip.hidden = false;
+      moveTooltip(e);
+    });
+
+    nodeEl.addEventListener("mousemove", moveTooltip);
+
+    nodeEl.addEventListener("mouseleave", () => {
+      tooltip.hidden = true;
+    });
+
+    // Click: pin details in box below diagram
+    nodeEl.addEventListener("click", () => {
+      detailsBox.innerHTML = `<strong>${info.title}:</strong> ${info.text}`;
+    });
+  });
+
+  function moveTooltip(e) {
+    const offset = 14;
+    const x = Math.min(e.clientX + offset, window.innerWidth - 316);
+    const y = Math.min(e.clientY + offset, window.innerHeight - 120);
+    tooltip.style.left = `${x}px`;
+    tooltip.style.top = `${y}px`;
+  }
+}
+
+initPipelineDiagram();
 
 // --- Live status bar ---
 async function fetchStatus() {
