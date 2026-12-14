@@ -141,17 +141,60 @@ const nodeDescriptions = {
   }
 };
 
+// --- Slide 1 sub-panel switcher ---
+const panelBtns = document.querySelectorAll("[data-panel]");
+const panels = document.querySelectorAll("[data-panel-content]");
+
+panelBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.panel;
+
+    panelBtns.forEach((b) => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.panelContent !== target;
+    });
+  });
+});
+
+// --- Mermaid diagram & tooltips ---
+const nodeKeys = Object.keys(nodeDescriptions).sort((a, b) => b.length - a.length);
+
+function findNodeKey(nodeEl) {
+  const dataId = nodeEl.getAttribute("data-id");
+  if (dataId && nodeDescriptions[dataId]) return dataId;
+
+  const id = nodeEl.id || "";
+  for (const key of nodeKeys) {
+    if (
+      id === key ||
+      id.includes(`-${key}-`) ||
+      id.endsWith(`-${key}`) ||
+      id.startsWith(`${key}-`)
+    ) {
+      return key;
+    }
+  }
+  return null;
+}
+
 async function initPipelineDiagram() {
   if (typeof mermaid === "undefined") return;
 
   mermaid.initialize({
     startOnLoad: false,
     theme: "base",
+    themeVariables: {
+      fontSize: "15px"
+    },
     securityLevel: "loose",
     flowchart: {
       useMaxWidth: true,
       htmlLabels: true,
-      curve: "basis"
+      curve: "basis",
+      nodeSpacing: 32,
+      rankSpacing: 52
     }
   });
 
@@ -162,13 +205,11 @@ async function initPipelineDiagram() {
   const svgNodes = document.querySelectorAll(".mermaid-wrapper .node");
 
   svgNodes.forEach((nodeEl) => {
-    const match = nodeEl.id.match(/^flowchart-([A-Z0-9_]+)-\d+$/);
-    if (!match) return;
+    const key = findNodeKey(nodeEl);
+    if (!key) return;
 
-    const info = nodeDescriptions[match[1]];
-    if (!info) return;
+    const info = nodeDescriptions[key];
 
-    // Hover: show floating tooltip
     nodeEl.addEventListener("mouseenter", (e) => {
       tooltip.innerHTML = `<strong>${info.title}</strong>${info.text}`;
       tooltip.hidden = false;
@@ -181,7 +222,6 @@ async function initPipelineDiagram() {
       tooltip.hidden = true;
     });
 
-    // Click: pin details in box below diagram
     nodeEl.addEventListener("click", () => {
       detailsBox.innerHTML = `<strong>${info.title}:</strong> ${info.text}`;
     });
