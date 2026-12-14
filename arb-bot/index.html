@@ -48,13 +48,28 @@
         <h1 class="slide__title">Overview &amp; Data Flow</h1>
       </div>
 
-      <div class="card-block">
-        <h2 class="block-title">TL;DR</h2>
-        <p class="placeholder-text">[Project summary in 2-3 sentences will go here]</p>
+      <div class="slide1-top">
+        <div class="action-buttons action-buttons--stacked" role="tablist" aria-label="Architecture sections">
+          <button class="action-btn action-btn--blue is-active" data-panel="arch" type="button">Detailed Architecture</button>
+          <button class="action-btn action-btn--purple" data-panel="cases" type="button">Engineering Case Studies</button>
+          <button class="action-btn action-btn--gray" data-panel="sql" type="button">SQL &amp; Code on GitHub</button>
+        </div>
+
+        <div class="card-block slide1-tldr">
+          <h2 class="block-title">TL;DR</h2>
+          <p class="placeholder-text">[Project summary in 2-3 sentences will go here]</p>
+        </div>
       </div>
 
-      <div class="card-block">
-        <h2 class="block-title">Interactive Data Pipeline</h2>
+      <!-- Panel 1: Detailed Architecture (default) -->
+      <div class="card-block arch-panel is-active" data-panel-content="arch">
+        <div class="pipeline-header">
+          <h2 class="block-title">Interactive Data Pipeline</h2>
+          <div class="pipeline-details" id="pipeline-details">
+            Hover or click any node in the diagram to inspect details.
+          </div>
+        </div>
+
         <div class="mermaid-wrapper">
           <pre class="mermaid">
 flowchart LR
@@ -136,15 +151,18 @@ flowchart LR
     linkStyle 6,8,25 stroke:#eab308,stroke-width:2px;
           </pre>
         </div>
-        <div class="pipeline-details" id="pipeline-details">
-          Hover or click any node in the diagram to inspect details.
-        </div>
       </div>
 
-      <div class="action-buttons">
-        <button class="action-btn action-btn--blue" type="button">Detailed Architecture</button>
-        <button class="action-btn action-btn--purple" type="button">Engineering Case Studies</button>
-        <a class="action-btn action-btn--gray" href="https://github.com/DaneeeelK" target="_blank" rel="noopener noreferrer">SQL &amp; Code on GitHub</a>
+      <!-- Panel 2: Engineering Case Studies -->
+      <div class="card-block arch-panel" data-panel-content="cases" hidden>
+        <h2 class="block-title">Engineering Case Studies</h2>
+        <p class="placeholder-text">[Post-mortems and engineering case studies will go here]</p>
+      </div>
+
+      <!-- Panel 3: SQL & Code on GitHub -->
+      <div class="card-block arch-panel" data-panel-content="sql" hidden>
+        <h2 class="block-title">SQL &amp; Code on GitHub</h2>
+        <p class="placeholder-text">[SQL queries (Gaps &amp; Islands, Lead-Lag) and repository links will go here]</p>
       </div>
     </section>
 
