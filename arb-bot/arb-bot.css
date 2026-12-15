@@ -9,7 +9,7 @@
 }
 
 .status-bar__inner {
-  max-width: 1200px;
+  max-width: 1520px;
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
@@ -46,15 +46,6 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   background-color: var(--pastel-blue);
-  color: var(--text-main);
-  padding: 4px 10px;
-  border-radius: 4px;
-}
-
-.pair-badge {
-  font-size: 12px;
-  font-weight: 600;
-  background-color: #f3f4f6;
   color: var(--text-main);
   padding: 4px 10px;
   border-radius: 4px;
@@ -118,7 +109,7 @@
 }
 
 .slide-tabs {
-  max-width: 1200px;
+  max-width: 1520px;
   margin: 0 auto;
   display: flex;
   gap: 6px;
@@ -154,7 +145,7 @@
 .slides-viewport {
   flex: 1;
   width: 100%;
-  max-width: 1620px;
+  max-width: 1520px;
   margin: 0 auto;
   padding: 28px 20px 36px;
   display: flex;
@@ -231,56 +222,19 @@
   color: var(--text-muted);
 }
 
-/* Interactive Data Flow */
-.pipeline-flow {
+/* Slide 1 top layout: stacked buttons + TL;DR */
+.slide1-top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.action-buttons--stacked {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  margin-bottom: 14px;
-}
-
-.pipeline-node {
-  border: 1px solid #e0e0e0;
-  background-color: #f9fafb;
-  color: var(--text-main);
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease;
-}
-
-.pipeline-node:hover {
-  background-color: var(--pastel-blue);
-}
-
-.pipeline-node.is-selected {
-  background-color: var(--pastel-blue);
-  border-color: #8cc4f5;
-  font-weight: 600;
-}
-
-.pipeline-arrow {
-  color: #999999;
-  font-size: 14px;
-}
-
-.pipeline-details {
-  background-color: #fafafa;
-  border-left: 3px solid var(--pastel-blue);
-  padding: 12px 14px;
-  border-radius: 4px;
-  font-size: 14px;
-  color: var(--text-main);
-}
-
-/* Action buttons on Slide 1 */
-.action-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  width: 240px;
+  flex-shrink: 0;
 }
 
 .action-btn {
@@ -292,6 +246,8 @@
   color: var(--text-main);
   text-decoration: none;
   cursor: pointer;
+  text-align: left;
+  width: 100%;
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
@@ -299,7 +255,20 @@
   opacity: 0.88;
   transform: translateY(-1px);
 }
+
+.action-btn.is-active {
+  outline: 2px solid #3b82f6;
+  font-weight: 600;
+}
+
 .action-btn--green { background-color: var(--pastel-green); }
+.action-btn--blue { background-color: var(--pastel-blue); }
+.action-btn--purple { background-color: var(--pastel-purple); }
+.action-btn--gray { background-color: var(--pastel-gray); }
+
+.slide1-tldr {
+  flex: 1;
+}
 
 .long-text-area {
   min-height: 360px;
@@ -308,48 +277,74 @@
   font-size: 15px;
   color: var(--text-main);
 }
-.action-btn--blue { background-color: var(--pastel-blue); }
-.action-btn--purple { background-color: var(--pastel-purple); }
-.action-btn--gray { background-color: var(--pastel-gray); }
 
-/* Pastel KPI cards */
-.kpi-grid {
-  display: grid;
-  gap: 14px;
+/* Pipeline header with details on the opposite side */
+.pipeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
 }
 
-.kpi-grid--3 {
-  grid-template-columns: repeat(3, 1fr);
+.pipeline-header .block-title {
+  margin-bottom: 0;
 }
 
-.kpi-grid--6 {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.kpi-card {
-  border-radius: 6px;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-}
-
-.kpi-card--blue { background-color: var(--pastel-blue); }
-.kpi-card--gray { background-color: var(--pastel-gray); }
-.kpi-card--red { background-color: var(--pastel-red); }
-.kpi-card--green { background-color: var(--pastel-green); }
-.kpi-card--yellow { background-color: var(--pastel-yellow); }
-.kpi-card--purple { background-color: var(--pastel-purple); }
-
-.kpi-card__value {
-  font-size: 24px;
-  font-weight: 700;
-  color: #111111;
-  margin-bottom: 4px;
-}
-
-.kpi-card__label {
+.pipeline-details {
+  background-color: #fafafa;
+  border-left: 3px solid var(--pastel-blue);
+  padding: 6px 12px;
+  border-radius: 4px;
   font-size: 13px;
-  color: #555555;
+  color: var(--text-main);
+  max-width: 680px;
+}
+
+/* Mermaid diagram & tooltips */
+.mermaid-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.mermaid-wrapper svg {
+  width: 100%;
+  min-width: 1100px;
+  height: auto;
+  display: block;
+}
+
+.mermaid-wrapper .node {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.mermaid-wrapper .node:hover {
+  opacity: 0.82;
+}
+
+.mermaid-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 300px;
+  background-color: #ffffff;
+  color: var(--text-main);
+  border: 1px solid #d1d5db;
+  border-left: 3px solid var(--pastel-blue);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.mermaid-tooltip strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
 }
 
 /* Power BI container and Data Lineage */
@@ -357,14 +352,14 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 1200px; 
-  width: 100%; 
+  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
 }
 
 .dashboard-box--centered {
   width: 100%;
-  max-width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -394,6 +389,7 @@
   height: clamp(540px, 72vh, 860px);
   display: block;
 }
+
 .pbi-iframe--cards {
   width: 100%;
   max-width: 800px;
@@ -407,6 +403,7 @@
   height: clamp(500px, 68vh, 740px);
   display: block;
 }
+
 .data-lineage {
   font-size: 12px;
   color: var(--text-muted);
@@ -449,130 +446,8 @@
   color: var(--text-muted);
   font-weight: 500;
 }
-/* Mermaid diagram & tooltips */
-.mermaid-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  padding: 12px 4px;
-  margin-bottom: 12px;
-}
 
-.mermaid-wrapper .mermaid {
-  margin: 0;
-  background: transparent;
-}
-
-.mermaid-wrapper svg {
-  max-width: 100%;
-  height: auto;
-  min-width: 1220px;
-}
-
-.mermaid-wrapper .node {
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.mermaid-wrapper .node:hover {
-  opacity: 0.82;
-}
-
-.mermaid-tooltip {
-  position: fixed;
-  z-index: 1000;
-  max-width: 300px;
-  background-color: #ffffff;
-  color: var(--text-main);
-  border: 1px solid #d1d5db;
-  border-left: 3px solid var(--pastel-blue);
-  border-radius: 6px;
-  padding: 10px 12px;
-  font-size: 13px;
-  line-height: 1.45;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-  pointer-events: none;
-}
-
-.mermaid-tooltip strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 13px;
-}
-/* Slide 1 top layout: stacked buttons + TL;DR */
-.slide1-top {
-  display: flex;
-  gap: 16px;
-  align-items: stretch;
-}
-
-.action-buttons--stacked {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 240px;
-  flex-shrink: 0;
-}
-
-.action-buttons--stacked .action-btn {
-  text-align: left;
-  width: 100%;
-}
-
-.action-btn.is-active {
-  outline: 2px solid #3b82f6;
-  font-weight: 600;
-}
-
-.slide1-tldr {
-  flex: 1;
-}
-
-/* Pipeline header with details on the opposite side */
-.pipeline-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.pipeline-header .block-title {
-  margin-bottom: 0;
-}
-
-.pipeline-details {
-  background-color: #fafafa;
-  border-left: 3px solid var(--pastel-blue);
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 13px;
-  color: var(--text-main);
-  max-width: 680px;
-}
-
-/* Larger Mermaid diagram */
-.mermaid-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  padding: 8px 0;
-}
-
-.mermaid-wrapper .mermaid {
-  margin: 0;
-  background: transparent;
-}
-
-.mermaid-wrapper svg {
-  width: 100%;
-  min-width: 1220px;
-  height: auto;
-}
 @media (max-width: 768px) {
-  .kpi-grid--3,
-  .kpi-grid--6 {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .slide1-top {
     flex-direction: column;
   }
@@ -580,6 +455,7 @@
   .action-buttons--stacked {
     width: 100%;
   }
+
   .pbi-iframe,
   .pbi-iframe--4-3,
   .pbi-iframe--16-9 {
@@ -588,12 +464,5 @@
 
   .pbi-iframe--cards {
     height: 280px;
-  }
-}
-
-@media (max-width: 480px) {
-  .kpi-grid--3,
-  .kpi-grid--6 {
-    grid-template-columns: 1fr;
   }
 }
