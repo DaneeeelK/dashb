@@ -58,9 +58,13 @@
 
         <div class="card-block slide1-tldr">
           <h2 class="block-title">TL;DR</h2>
-          <p class="placeholder-text" id="tldr-text">The project compares assets across two exchanges and attempts to capitalize on profitable price differences, while simultaneously gathering a large volume of data; this data is then processed and transformed into new insights that help refine the parameters and characteristics of the project’s components.</p>
+          <p class="placeholder-text" id="tldr-text">The project compares assets across two exchanges and attempts to capitalize on profitable price differences, while simultaneously gathering a large volume of data; this data is then processed and transformed into new insights that help refine the parameters and characteristics of the project's components.</p>
+          <div class="case-selector" id="case-selector" hidden>
+            <button class="case-select-btn" data-case="case-1" type="button">Case 1: Latency Anomaly &amp; Data Quality Audit</button>
+            <button class="case-select-btn" data-case="case-2" type="button">Case 2: [Upcoming Case Study]</button>
+            <button class="case-select-btn" data-case="case-3" type="button">Case 3: [Upcoming Case Study]</button>
+          </div>
         </div>
-      </div>
 
       <!-- Panel 1: Project description (default) -->
       <div class="card-block arch-panel" data-panel-content="desc">
@@ -203,7 +207,7 @@
 
         <div class="cases-list">
           <!-- Case 1 -->
-          <article class="case-card">
+          <article class="case-card" data-case-content="case-1" hidden>
             <div class="case-card__header">
               <h3 class="case-card__title">Case 1: Latency Anomaly &amp; Data Quality Audit (Nado&ndash;Extended Incident)</h3>
             </div>
@@ -290,7 +294,7 @@ ORDER BY "Timestamp_NS";</code></pre>
                 <div class="case-body case-body--scroll">
                   <h4>Problem</h4>
                   <p>
-                    On October 29, back when the bot was still running on the Nado&ndash;Extended pair, it suddenly went off the rails and started firing a high volume of heavily unprofitable trades on the <code>LIT</code> token. Total traded volume crossed $7.5k, while the realized spread bounced wildly between <code>+0.3%</code> and <code>-0.9%</code> &mdash; with the vast majority of trades locking in negative spreads and losses. That was nowhere near normal behavior, so something was clearly broken. The mess went on for about half a day while I was away from my PC, after which I shut the bot down to dig into what caused the incident.
+                    On October 29, back when the bot was still running on the Nado&ndash;Extended pair, it suddenly went off the rails and started firing a high volume of heavily unprofitable trades on the <code>LIT</code> token. Total traded volume crossed $7.5k, while the realized spread bounced wildly between <code>+0.3%</code> and <code>-0.9%</code> &mdash; with the vast majority of trades locking in negative spreads and losses. That was nowhere near normal behavior, so something was clearly broken. The mess went on for about half a day while I was away from my PC, after which I shut the bot down to dig into what went wrong.
                   </p>
 
                   <h4>Investigation</h4>
@@ -315,11 +319,27 @@ ORDER BY "Timestamp_NS";</code></pre>
                     Nado's tendency to report fills 2+ seconds late is a dealbreaker for cross-exchange arbitrage &mdash; as this incident proved, a token's price can swing by several percent in that window and turn the strategy deeply unprofitable. Even though this project's primary goal is data collection and pipeline engineering, I wasn't willing to expose capital to that kind of execution risk.
                   </p>
                   <p>
-                    So I started scouting for a more reliable, lower-latency alternative to Nado (and potentially Extended).  Also, of course, all technical imperfections in the bot and the pipeline found during the investigation will be fixed ("optimistic" logging, the missing <code>REJECT</code> status, the lack of VWAP, incorrect <code>TOLERANCE</code> calculation, and more).
+                    So I started scouting for a more reliable, lower-latency alternative to Nado (and potentially Extended). Also, of course, all technical imperfections in the bot and pipeline found during the investigation will be fixed ("optimistic" logging, the missing <code>REJECT</code> status, the lack of VWAP, incorrect <code>TOLERANCE</code> calculation, and more).
                   </p>
                 </div>
               </details>
             </div>
+          </article>
+
+          <!-- Case 2 placeholder -->
+          <article class="case-card" data-case-content="case-2" hidden>
+            <div class="case-card__header">
+              <h3 class="case-card__title">Case 2: [Upcoming Case Study]</h3>
+            </div>
+            <p class="placeholder-text">[Case 2 details will go here]</p>
+          </article>
+
+          <!-- Case 3 placeholder -->
+          <article class="case-card" data-case-content="case-3" hidden>
+            <div class="case-card__header">
+              <h3 class="case-card__title">Case 3: [Upcoming Case Study]</h3>
+            </div>
+            <p class="placeholder-text">[Case 3 details will go here]</p>
           </article>
         </div>
       </div>
