@@ -13,7 +13,7 @@ if (typeof mermaid !== "undefined") {
     startOnLoad: false,
     theme: "base",
     themeVariables: {
-      fontSize: "16px"
+      fontSize: "24px"
     },
     securityLevel: "loose",
     flowchart: {
