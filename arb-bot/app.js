@@ -91,6 +91,9 @@ const tldrByPanel = {
 const panelBtns = document.querySelectorAll("[data-panel]");
 const panels = document.querySelectorAll("[data-panel-content]");
 const tldrTextEl = document.getElementById("tldr-text");
+const caseSelector = document.getElementById("case-selector");
+const caseSelectBtns = document.querySelectorAll(".case-select-btn");
+const caseCards = document.querySelectorAll("[data-case-content]");
 
 let diagramRendered = false;
 
@@ -101,18 +104,48 @@ panelBtns.forEach((btn) => {
     panelBtns.forEach((b) => b.classList.remove("is-active"));
     btn.classList.add("is-active");
 
-    panels.forEach((panel) => {
-      panel.hidden = panel.dataset.panelContent !== target;
-    });
-
     if (tldrTextEl && tldrByPanel[target]) {
       tldrTextEl.textContent = tldrByPanel[target];
+    }
+
+    if (target === "cases") {
+      panels.forEach((panel) => {
+        panel.hidden = true;
+      });
+      caseSelector.hidden = false;
+      caseSelectBtns.forEach((b) => b.classList.remove("is-active"));
+      caseCards.forEach((card) => {
+        card.hidden = true;
+      });
+    } else {
+      caseSelector.hidden = true;
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panelContent !== target;
+      });
     }
 
     if (target === "arch" && !diagramRendered) {
       diagramRendered = true;
       initPipelineDiagram();
     }
+  });
+});
+
+caseSelectBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetCase = btn.dataset.case;
+
+    caseSelectBtns.forEach((b) => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+
+    const casesPanel = document.querySelector('[data-panel-content="cases"]');
+    if (casesPanel) {
+      casesPanel.hidden = false;
+    }
+
+    caseCards.forEach((card) => {
+      card.hidden = card.dataset.caseContent !== targetCase;
+    });
   });
 });
 
