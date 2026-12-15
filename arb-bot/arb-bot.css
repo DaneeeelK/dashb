@@ -299,7 +299,15 @@
   opacity: 0.88;
   transform: translateY(-1px);
 }
+.action-btn--green { background-color: var(--pastel-green); }
 
+.long-text-area {
+  min-height: 360px;
+  max-width: 920px;
+  line-height: 1.7;
+  font-size: 15px;
+  color: var(--text-main);
+}
 .action-btn--blue { background-color: var(--pastel-blue); }
 .action-btn--purple { background-color: var(--pastel-purple); }
 .action-btn--gray { background-color: var(--pastel-gray); }
