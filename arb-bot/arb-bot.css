@@ -271,13 +271,31 @@
 }
 
 .long-text-area {
-  min-height: 360px;
-  max-width: 920px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 14px;
   line-height: 1.7;
   font-size: 15px;
   color: var(--text-main);
 }
 
+.long-text-area h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+
+.long-text-area h3:first-child {
+  margin-top: 0;
+}
+
+.long-text-area p {
+  margin-bottom: 12px;
+}
+
+.long-text-area ul {
+  margin: 0 0 12px 20px;
+}
 /* Pipeline header with details on the opposite side */
 .pipeline-header {
   display: flex;
