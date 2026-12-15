@@ -49,20 +49,29 @@
       </div>
 
       <div class="slide1-top">
-        <div class="action-buttons action-buttons--stacked" role="tablist" aria-label="Architecture sections">
-          <button class="action-btn action-btn--blue is-active" data-panel="arch" type="button">Detailed Architecture</button>
-          <button class="action-btn action-btn--purple" data-panel="cases" type="button">Engineering Case Studies</button>
+        <div class="action-buttons action-buttons--stacked" role="tablist" aria-label="Project sections">
+          <button class="action-btn action-btn--green is-active" data-panel="desc" type="button">Project description</button>
+          <button class="action-btn action-btn--blue" data-panel="arch" type="button">Detailed Architecture</button>
+          <button class="action-btn action-btn--purple" data-panel="cases" type="button">Data Case Studies</button>
           <button class="action-btn action-btn--gray" data-panel="sql" type="button">SQL &amp; Code on GitHub</button>
         </div>
 
         <div class="card-block slide1-tldr">
           <h2 class="block-title">TL;DR</h2>
-          <p class="placeholder-text">[Project summary in 2-3 sentences will go here]</p>
+          <p class="placeholder-text" id="tldr-text">[Short TL;DR for Project description will go here]</p>
         </div>
       </div>
 
-      <!-- Panel 1: Detailed Architecture (default) -->
-      <div class="card-block arch-panel is-active" data-panel-content="arch">
+      <!-- Panel 1: Project description (default) -->
+      <div class="card-block arch-panel" data-panel-content="desc">
+        <h2 class="block-title">Project description</h2>
+        <div class="long-text-area">
+          <p class="placeholder-text">[Full project description will go here -- space for detailed multi-paragraph text]</p>
+        </div>
+      </div>
+
+      <!-- Panel 2: Detailed Architecture -->
+      <div class="card-block arch-panel" data-panel-content="arch" hidden>
         <div class="pipeline-header">
           <h2 class="block-title">Interactive Data Pipeline</h2>
           <div class="pipeline-details" id="pipeline-details">
@@ -153,13 +162,13 @@ flowchart LR
         </div>
       </div>
 
-      <!-- Panel 2: Engineering Case Studies -->
+      <!-- Panel 3: Data Case Studies -->
       <div class="card-block arch-panel" data-panel-content="cases" hidden>
-        <h2 class="block-title">Engineering Case Studies</h2>
-        <p class="placeholder-text">[Post-mortems and engineering case studies will go here]</p>
+        <h2 class="block-title">Data Case Studies</h2>
+        <p class="placeholder-text">[Analytical case studies and data post-mortems will go here]</p>
       </div>
 
-      <!-- Panel 3: SQL & Code on GitHub -->
+      <!-- Panel 4: SQL & Code on GitHub -->
       <div class="card-block arch-panel" data-panel-content="sql" hidden>
         <h2 class="block-title">SQL &amp; Code on GitHub</h2>
         <p class="placeholder-text">[SQL queries (Gaps &amp; Islands, Lead-Lag) and repository links will go here]</p>
