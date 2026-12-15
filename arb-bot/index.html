@@ -200,7 +200,134 @@
       <!-- Panel 3: Data Case Studies -->
       <div class="card-block arch-panel" data-panel-content="cases" hidden>
         <h2 class="block-title">Data Case Studies</h2>
-        <p class="placeholder-text">[Analytical case studies and data post-mortems will go here]</p>
+
+        <div class="cases-list">
+          <!-- Case 1 -->
+          <article class="case-card">
+            <div class="case-card__header">
+              <h3 class="case-card__title">Case 1: Latency Anomaly &amp; Data Quality Audit (Nado&ndash;Extended Incident)</h3>
+              <div class="case-tags">
+                <span class="case-tag case-tag--blue">PostgreSQL</span>
+                <span class="case-tag case-tag--purple">UNION</span>
+                <span class="case-tag case-tag--green">Data Quality</span>
+                <span class="case-tag case-tag--yellow">Post-Mortem</span>
+              </div>
+            </div>
+
+            <div class="case-tldr">
+              <p><strong>Problem:</strong> Over ~6 hours, the bot generated $7.5k+ in volume on the highly volatile <code>LIT</code> token, with realized spreads swinging from <code>+0.3%</code> down to <code>-0.9%</code> (mostly net losses).</p>
+              <p><strong>SQL Investigation:</strong> Queried <code>full_logs</code> (<code>FILLED</code> orders) to pull <code>Order_ID</code> and execution timestamps, then pulled a <code>[-50, +75]</code> tick window around each nanosecond timestamp in <code>lit_ticks</code> (<code>UNION</code> query) and cross-checked fills against exchange UIs.</p>
+              <div>
+                <strong>Findings:</strong>
+                <ul>
+                  <li>Nado delayed fill notifications by <strong>2&ndash;30s</strong> after actual execution, forcing the bot to hedge late into moved markets at a loss.</li>
+                  <li>Optimistic state logging polluted <code>full_logs.csv</code> with duplicate lifecycles (a fake <code>CANCELLED</code> row followed seconds later by <code>FILLED</code>) and dropped <code>REJECTED</code> statuses entirely.</li>
+                  <li>Uncovered several other serious bugs in the trading bot logic.</li>
+                </ul>
+              </div>
+              <div>
+                <strong>Impact:</strong>
+                <ul>
+                  <li>Started looking for a reliable alternative to Nado (covered in the next case study).</li>
+                  <li>Fixed status logging bugs along with the other critical bot issues.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="case-toggles">
+              <details class="case-details">
+                <summary class="case-toggle case-toggle--blue">Read Full Story</summary>
+                <div class="case-body case-body--scroll">
+                  <h4>Problem</h4>
+                  <p>
+                    On October 29, back when the bot was still running on the Nado&ndash;Extended pair, it suddenly went off the rails and started firing a high volume of heavily unprofitable trades on the <code>LIT</code> token. Total traded volume crossed $7.5k, while the realized spread bounced wildly between <code>+0.3%</code> and <code>-0.9%</code> &mdash; with the vast majority of trades locking in negative spreads and losses. That was nowhere near normal behavior, so something was clearly broken. The mess went on for about half a day while I was away from my PC, after which I shut the bot down to dig into what went wrong.
+                  </p>
+
+                  <h4>Investigation</h4>
+                  <p>
+                    To get to the bottom of it, I pulled three data sources: the bot's trade logs (<code>full_logs.csv</code>, which records order submission times, exchange response times, and payloads), market tick data for the traded token (<code>lit_ticks</code>, storing timestamps, prices on both exchanges, and spreads), plus the exchange web UIs to verify exact fill times and order IDs.
+                  </p>
+                  <p>
+                    First, I queried <code>full_logs</code> to extract the exact submission timestamps, response timestamps, order IDs, fill prices, and sizes for orders filled on Nado (Query 1).
+                  </p>
+                  <p>
+                    Next, I cross-checked each <code>Order_ID</code> (along with <code>Qty</code> and <code>Price</code>) in the exchange UI and used its <code>Timestamp</code> to inspect the surrounding market ticks in <code>lit_ticks</code> (Query 2). The query stitches together two slices: <strong>50 ticks before</strong> the execution timestamp (<code>Timestamp_NS</code>) and <strong>75 ticks after</strong>, letting me see exactly how prices and spreads moved right around each fill. Because <code>LIT</code> was seeing massive trading activity and wild volatility that day (dozens of ticks per second), I had to pull a fairly wide window before and after each order.
+                  </p>
+                  <p>
+                    Tracing the losing trades revealed a recurring pattern: the bot sent an order to Nado, the exchange accepted it, and then went silent for 2+ seconds. As the spread narrowed, the bot sent a cancel request &mdash; Nado replied <code>"OK, CANCELLED"</code>, only to send a fill notification anywhere from <strong>2 to 30 seconds later</strong>. Checking the order IDs directly in the exchange UI proved that the orders had actually filled almost instantly on arrival, but Nado simply hadn't notified the bot. By the time that delayed fill notification finally arrived (seconds are an eternity in arbitrage), the bot rushed to hedge the position on the second exchange at terrible prices.
+                  </p>
+                  <p>
+                    On top of that, sloppy logic in the early codebase made things worse: the bot "optimistically" logged orders as <code>CANCELLED</code> without waiting for actual exchange confirmation. As a result, <code>full_logs.csv</code> recorded the same order twice &mdash; first as cancelled, then a few seconds later as filled. A code review also showed the bot wasn't logging <code>REJECTED</code> orders at all (along with a few other serious non-data bugs I won't list here).
+                  </p>
+
+                  <h4>Conclusion</h4>
+                  <p>
+                    Nado's tendency to report fills 2+ seconds late is a dealbreaker for cross-exchange arbitrage &mdash; as this incident proved, a token's price can swing by several percent in that window and turn the strategy deeply unprofitable. Even though this project's primary goal is data collection and pipeline engineering, I wasn't willing to expose capital to that kind of execution risk.
+                  </p>
+                  <p>
+                    So I started scouting for a more reliable, lower-latency alternative to Nado (and potentially Extended). Meanwhile, all the technical flaws uncovered during this audit &mdash; optimistic logging, missing <code>REJECTED</code> statuses, lack of VWAP pricing, broken tolerance math, and more &mdash; went straight onto the fix list.
+                  </p>
+                </div>
+              </details>
+
+              <details class="case-details">
+                <summary class="case-toggle case-toggle--purple">Show SQL Queries</summary>
+                <div class="case-body">
+                  <pre class="sql-code"><code>-- 1. Extract FILLED orders from full_logs
+SELECT
+    "Local_ID",
+    "Local_Time",
+    "Timestamp",
+    "Order_ID",
+    "Exchange",
+    "Side",
+    "Qty",
+    "Price"
+FROM full_logs
+WHERE "Local_ID" &gt;= 3702
+  AND "Status" ILIKE '%filled%'
+ORDER BY "Timestamp" ASC;
+
+-- 2. Inspect [-50, +75] ticks around execution timestamp in lit_ticks
+(
+    SELECT
+        "ID",
+        "Local_Time",
+        "Spr_A%",
+        "Nado_Ask",
+        "EXT_Ask_VWAP",
+        "Spr_B%",
+        "Nado_Bid",
+        "EXT_Bid_VWAP",
+        "Timestamp_NS"
+    FROM lit_ticks
+    WHERE "Timestamp_NS" &lt;= 1793283537258164839
+    ORDER BY "Timestamp_NS" DESC
+    LIMIT 50
+)
+UNION
+(
+    SELECT
+        "ID",
+        "Local_Time",
+        "Spr_A%",
+        "Nado_Ask",
+        "EXT_Ask_VWAP",
+        "Spr_B%",
+        "Nado_Bid",
+        "EXT_Bid_VWAP",
+        "Timestamp_NS"
+    FROM lit_ticks
+    WHERE "Timestamp_NS" &gt;= 1793283537258164839
+    ORDER BY "Timestamp_NS" ASC
+    LIMIT 75
+)
+ORDER BY "Timestamp_NS";</code></pre>
+                </div>
+              </details>
+            </div>
+          </article>
+        </div>
       </div>
 
       <!-- Panel 4: SQL & Code on GitHub -->
