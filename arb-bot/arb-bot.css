@@ -677,6 +677,40 @@
   background: transparent;
   padding: 0;
 }
+/* Case study selector buttons inside TL;DR block */
+.case-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.case-selector[hidden] {
+  display: none;
+}
+
+.case-select-btn {
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: var(--text-main);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.case-select-btn:hover {
+  background-color: var(--pastel-purple);
+  transform: translateY(-1px);
+}
+
+.case-select-btn.is-active {
+  background-color: var(--pastel-purple);
+  border-color: #c084fc;
+  font-weight: 600;
+}
 @media (max-width: 768px) {
   .slide1-top {
     flex-direction: column;
