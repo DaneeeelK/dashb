@@ -8,6 +8,25 @@ const counterEl = document.getElementById("slide-counter");
 
 let currentSlide = 0;
 
+if (typeof mermaid !== "undefined") {
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    themeVariables: {
+      fontSize: "16px"
+    },
+    securityLevel: "loose",
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: "basis",
+      nodeSpacing: 28,
+      rankSpacing: 44,
+      padding: 10
+    }
+  });
+}
+
 // --- Slide navigation ---
 function goToSlide(newIndex) {
   if (newIndex < 0 || newIndex >= slides.length || newIndex === currentSlide) {
@@ -90,7 +109,6 @@ panelBtns.forEach((btn) => {
       tldrTextEl.textContent = tldrByPanel[target];
     }
 
-    // Render Mermaid only when Detailed Architecture becomes visible
     if (target === "arch" && !diagramRendered) {
       diagramRendered = true;
       initPipelineDiagram();
@@ -99,6 +117,86 @@ panelBtns.forEach((btn) => {
 });
 
 // --- Interactive Mermaid Data Flow & Tooltips ---
+const PIPELINE_DIAGRAM = `
+flowchart LR
+    EX["Backpack & Extended<br/>(Live WebSocket + REST)"]
+
+    B_TBE{"&nbsp;&nbsp;ticker_b_e.py&nbsp;&nbsp;"}
+    B_CTT{"&nbsp;&nbsp;current_token_ticker.py&nbsp;&nbsp;"}
+    B_ANZ{"&nbsp;&nbsp;analyzer.py&nbsp;&nbsp;"}
+    B_TC{"&nbsp;&nbsp;token_chooser.py&nbsp;&nbsp;"}
+    B_BOT{"&nbsp;&nbsp;be_bot.py&nbsp;&nbsp;"}
+    B_IA{"&nbsp;&nbsp;intraday_analytics.py&nbsp;&nbsp;"}
+    B_SYNC{"&nbsp;&nbsp;sync_to_cloud.py&nbsp;&nbsp;"}
+
+    F_TBE["ticks_b_e.csv"]
+    F_CTT["current_token_ticks.csv"]
+    F_TOKENS_ARC["tokens_archive.csv"]
+    F_TEL["pipeline_telemetry.csv"]
+    F_INT["intraday_top5_performance.csv"]
+    F_INT_ARC["intraday_top5_performance_archive.csv"]
+    F_SEL["selected_token_stats.csv"]
+    F_FULL["full_logs.csv"]
+    F_LIVE["live_trade_logs.csv"]
+
+    GCS[("Cloud Bucket")]
+    PBI(["Power BI<br/>Dashboards"])
+
+    EX --> B_TBE
+    B_TBE --> F_TBE
+
+    EX --> B_CTT
+    B_CTT --> F_CTT
+
+    F_TBE --> B_ANZ
+    F_INT --> B_ANZ
+    B_ANZ -->|Stops / Resets / Restarts| B_CTT
+    B_ANZ -->|Clears / Resets| F_CTT
+    B_ANZ -->|Triggers| B_TC
+    B_ANZ --> F_TOKENS_ARC
+    B_ANZ --> F_TEL
+    B_ANZ --> F_INT_ARC
+
+    F_TOKENS_ARC --> B_TC
+    B_TC --> F_SEL
+
+    EX --> B_BOT
+    B_BOT --> F_FULL
+
+    F_TBE --> B_IA
+    F_SEL --> B_IA
+    B_IA --> F_INT
+    F_INT --> GCS
+
+    F_CTT --> B_SYNC
+    F_FULL --> B_SYNC
+    F_SEL --> B_SYNC
+    F_TOKENS_ARC --> B_SYNC
+    F_TEL --> B_SYNC
+    B_SYNC -->|Every 15 min| B_IA
+    B_SYNC --> F_LIVE
+    F_LIVE --> GCS
+    B_SYNC --> GCS
+
+    GCS --> PBI
+
+    classDef bot fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a;
+    classDef csv fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a;
+    classDef exch fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,stroke-dasharray:5 4,color:#0f172a;
+    classDef dest fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#0f172a;
+    classDef pbi fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#0f172a;
+
+    class B_TBE,B_CTT,B_ANZ,B_TC,B_BOT,B_IA,B_SYNC bot;
+    class F_TBE,F_CTT,F_TOKENS_ARC,F_TEL,F_INT,F_INT_ARC,F_SEL,F_FULL,F_LIVE csv;
+    class EX exch;
+    class GCS dest;
+    class PBI pbi;
+
+    linkStyle 0,2,4,5,12,14,16,17,20,21,22,23,24 stroke:#16a34a,stroke-width:2px;
+    linkStyle 1,3,7,9,10,11,13,15,18,19,26,27,28,29 stroke:#dc2626,stroke-width:2px;
+    linkStyle 6,8,25 stroke:#eab308,stroke-width:2px;
+`;
+
 const nodeDescriptions = {
   EX: {
     title: "Backpack & Extended",
@@ -201,33 +299,12 @@ function findNodeKey(nodeEl) {
 async function initPipelineDiagram() {
   if (typeof mermaid === "undefined") return;
 
-  const wrapper = document.querySelector(".mermaid-wrapper");
-  const preEl = wrapper ? wrapper.querySelector(".mermaid") : null;
-  if (!preEl) return;
+  const wrapper = document.getElementById("mermaid-wrapper");
+  if (!wrapper) return;
 
-  const diagramCode = preEl.textContent.trim();
-
-  mermaid.initialize({
-    startOnLoad: false,
-    theme: "base",
-    themeVariables: {
-      fontSize: "16px"
-    },
-    securityLevel: "loose",
-    flowchart: {
-      useMaxWidth: true,
-      htmlLabels: true,
-      curve: "basis",
-      nodeSpacing: 28,
-      rankSpacing: 44,
-      padding: 10
-    }
-  });
-
-  // Wait one frame so container dimensions are calculated after unhiding
   await new Promise((resolve) => setTimeout(resolve, 30));
 
-  const { svg } = await mermaid.render("arb-pipeline-svg", diagramCode);
+  const { svg } = await mermaid.render("arb-pipeline-svg", PIPELINE_DIAGRAM);
   wrapper.innerHTML = svg;
 
   const tooltip = document.getElementById("mermaid-tooltip");
