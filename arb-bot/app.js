@@ -61,6 +61,43 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// --- Slide 1 sub-panel switcher ---
+const tldrByPanel = {
+  desc: "[Short TL;DR for Project description will go here]",
+  arch: "[Short TL;DR for Detailed Architecture will go here]",
+  cases: "[Short TL;DR for Data Case Studies will go here]",
+  sql: "[Short TL;DR for SQL & Code on GitHub will go here]"
+};
+
+const panelBtns = document.querySelectorAll("[data-panel]");
+const panels = document.querySelectorAll("[data-panel-content]");
+const tldrTextEl = document.getElementById("tldr-text");
+
+let diagramRendered = false;
+
+panelBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.panel;
+
+    panelBtns.forEach((b) => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.panelContent !== target;
+    });
+
+    if (tldrTextEl && tldrByPanel[target]) {
+      tldrTextEl.textContent = tldrByPanel[target];
+    }
+
+    // Render Mermaid only when Detailed Architecture becomes visible
+    if (target === "arch" && !diagramRendered) {
+      diagramRendered = true;
+      initPipelineDiagram();
+    }
+  });
+});
+
 // --- Interactive Mermaid Data Flow & Tooltips ---
 const nodeDescriptions = {
   EX: {
@@ -141,24 +178,6 @@ const nodeDescriptions = {
   }
 };
 
-// --- Slide 1 sub-panel switcher ---
-const panelBtns = document.querySelectorAll("[data-panel]");
-const panels = document.querySelectorAll("[data-panel-content]");
-
-panelBtns.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const target = btn.dataset.panel;
-
-    panelBtns.forEach((b) => b.classList.remove("is-active"));
-    btn.classList.add("is-active");
-
-    panels.forEach((panel) => {
-      panel.hidden = panel.dataset.panelContent !== target;
-    });
-  });
-});
-
-// --- Mermaid diagram & tooltips ---
 const nodeKeys = Object.keys(nodeDescriptions).sort((a, b) => b.length - a.length);
 
 function findNodeKey(nodeEl) {
@@ -186,7 +205,7 @@ async function initPipelineDiagram() {
     startOnLoad: false,
     theme: "base",
     themeVariables: {
-      fontSize: "26px"
+      fontSize: "20px"
     },
     securityLevel: "loose",
     flowchart: {
@@ -236,8 +255,6 @@ async function initPipelineDiagram() {
     tooltip.style.top = `${y}px`;
   }
 }
-
-initPipelineDiagram();
 
 // --- Live status bar ---
 async function fetchStatus() {
