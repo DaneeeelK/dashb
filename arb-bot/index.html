@@ -66,41 +66,125 @@
       <div class="card-block arch-panel" data-panel-content="desc">
         <h2 class="block-title">Project description</h2>
         <div class="long-text-area">
-          <h3>Overview</h3>
-          <p>First paragraph of your project description...</p>
-          <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
-           <p>Second paragraph...</p>
+          <h3 class="doc-subtitle">High-Frequency Market Microstructure &amp; Execution Analytics Pipeline</h3>
 
-          <h3>Key Components</h3>
+          <h3>1. Project Overview &amp; Business Purpose</h3>
+          <p>
+            This project is an automated trading system for cross-exchange arbitrage on decentralized crypto futures
+            (Perp DEXs: <strong>Backpack Exchange</strong> and <strong>Extended Exchange</strong>), paired with a real-time
+            data pipeline for performance tracking and analytics.
+          </p>
+          <p>
+            <strong>Primary Goal:</strong> Generate, clean, store, and analyze high-frequency time-series data in a real
+            production environment &mdash; demonstrating practical skills in SQL (PostgreSQL), Python (Pandas, asyncio),
+            ETL pipeline design, Data Quality, and Power BI reporting.
+          </p>
+
+          <h4>Market Mechanics &amp; Spread Formulas</h4>
           <ul>
-            <li>Component one...</li>
-            <li>Component two...</li>
-            <li>Component one...</li>
-            <li>Component two...</li>
-            <li>Component one...</li>
-            <li>Component two...</li>
-            <li>Component one...</li>
-            <li>Component two...</li>
-            <li>Component one...</li>
-            <li>Component two...</li>
+            <li><strong>Leg 1 &mdash; Maker (Backpack):</strong> Passive <code>Post-Only</code> limit orders (<code>0.02%</code> Maker fee). Acts as the price-discovery leader (~100&ndash;200 ms lead verified via SQL cross-correlation).</li>
+            <li><strong>Leg 2 &mdash; Taker (Extended):</strong> Immediate <code>IOC</code> (Immediate-or-Cancel) hedge orders (<code>0.025%</code> Taker fee).</li>
           </ul>
+          <div class="formula-box">
+            <div><strong>Spreads ($400 Dual VWAP on both orderbooks):</strong></div>
+            <div><code>SpA</code> (Short Maker / Long Taker): <code>(BP_Ask_VWAP - EXT_Ask_VWAP) / BP_Ask_VWAP * 100</code></div>
+            <div><code>SpB</code> (Long Maker / Short Taker): <code>(EXT_Bid_VWAP - BP_Bid_VWAP) / EXT_Bid_VWAP * 100</code></div>
+          </div>
+
+          <h3>2. Infrastructure &amp; Hardware Isolation</h3>
+          <p>
+            Deployed on a Linux VM (Debian 12, Tokyo region) for minimal network RTT (<code>~8&ndash;12 ms</code>) to Asian exchange gateways.
+          </p>
+          <ul>
+            <li><strong>CPU Core 0 (Data &amp; ETL Plane):</strong> 24/7 market tick collectors (<code>ticker_b_e.py</code>, <code>current_token_ticker.py</code>), PostgreSQL 15, daily ETL (<code>analyzer.py</code>, <code>token_chooser.py</code>), intraday analytics (<code>intraday_analytics.py</code>), cloud sync (<code>sync_to_cloud.py</code>), health monitor (<code>monitor.py</code>), and backups (<code>backup_to_telegram.py</code>).</li>
+            <li><strong>CPU Core 1 (Execution Plane):</strong> Live trading bot (<code>be_bot.py</code>), isolated on a dedicated core to prevent heavy ETL/DB operations from causing scheduling jitter.</li>
+          </ul>
+
+          <h3>3. End-to-End Data Pipeline (5 Phases)</h3>
+
+          <div class="phase-block">
+            <h4>Phase 1: Continuous Market Data Ingestion (<code>ticker_b_e.py</code>, 24/7)</h4>
+            <ul>
+              <li>Hourly market discovery across Backpack and Extended: filters strictly for active crypto-only <code>USDC</code> perpetual pairs with <code>&gt;= $750k</code> 24h volume (excluding RWA, equities, and RFQ markets).</li>
+              <li>Maintains synchronized L2 orderbooks via WebSocket + REST snapshots and computes $400 Dual VWAP on both exchanges.</li>
+              <li><strong>Output:</strong> <code>ticks_b_e.csv</code> (10 columns).</li>
+            </ul>
+          </div>
+
+          <div class="phase-block">
+            <h4>Phase 2: Daily ETL &amp; Backtesting (<code>analyzer.py</code>, 06:00 AM)</h4>
+            <ol>
+              <li>Stops <code>current_token_ticker.py</code>, archives the previous day's intraday summary into <code>intraday_top5_performance_archive.csv</code>, and resets <code>current_token_ticks.csv</code>.</li>
+              <li>Bulk-loads <code>ticks_b_e.csv</code> into PostgreSQL (<code>ticks_bp_ext</code>) via <code>COPY FROM STDIN</code>.</li>
+              <li>Runs Gaps &amp; Islands analysis per symbol over the trailing 24 hours (Pandas):
+                <ul>
+                  <li>Uses <code>LEAD</code>-corrected end timestamps (<code>next_ts</code>, capped at 5s gaps) to measure exact spread lifetimes down to the millisecond &mdash; eliminating duration undercounting from <code>0.5s</code> deduplication.</li>
+                  <li>Preserves zero-sentinel rows during island grouping so downtime gaps never bridge separate intervals.</li>
+                  <li>Counts total entry/exit islands, filters out sub-<code>50 ms</code> micro-flickers (<code>ENTRY_CONFIRM_SEC = 0.05s</code>), computes post-filter mean/median island lifetimes, and pairs alternating entry/exit phases (<code>fill_value=0</code> boundary fix) into completed cycles.</li>
+                  <li>Models net expected profit per <code>$100</code> position after <code>0.09%</code> round-trip fees.</li>
+                </ul>
+              </li>
+              <li>Atomically updates <code>tokens_archive</code> (PostgreSQL + <code>tokens_archive.csv</code>) for the current date and records valid 24h tick volume in <code>pipeline_telemetry.csv</code>.</li>
+              <li>Triggers <code>token_chooser.py</code>, restarts <code>current_token_ticker.py</code>, and executes <code>backup_to_telegram.py</code>.</li>
+            </ol>
+          </div>
+
+          <div class="phase-block">
+            <h4>Phase 3: Algorithmic Asset Selection (<code>token_chooser.py</code>)</h4>
+            <p>Queries PostgreSQL (<code>ticks_bp_ext</code> + <code>tokens_archive</code>) using thresholds from <code>config.json</code>:</p>
+            <ul>
+              <li><strong>Liveness Check:</strong> Latest tick <code>&lt; 12 min</code> old and <code>&gt; 7 hours</code> of accumulated history.</li>
+              <li><strong>Quality &amp; Symmetry Filters:</strong> Post-filter median island lifetimes <code>&gt;= MIN_MED_*_LIFETIME</code>, minimum completed cycles, positive net profit, and bid/ask island balance (<code>0.125 &lt;= good_asks / good_bids &lt;= 8.0</code>) to reject one-sided structural skew.</li>
+              <li><strong>Momentum Ranking:</strong> Ranks candidates by day-over-day delta (<code>ORDER BY profit_diff DESC, cycles_diff DESC, avg_cycle_spread DESC</code> using <code>COALESCE</code>).</li>
+              <li><strong>Output:</strong> Exports TOP-5 candidates to <code>selected_token_stats.csv</code> (for Power BI) and atomically updates <code>config.json</code> (or clears symbols to enter safe <code>IDLE</code> mode if no pair qualifies).</li>
+            </ul>
+          </div>
+
+          <div class="phase-block">
+            <h4>Phase 4: Execution &amp; Trade Logging (<code>be_bot.py</code>, Core 1)</h4>
+            <ul>
+              <li>Polls <code>config.json</code> every 30s and manages up to 2 market slots (<code>PRIMARY</code> active + <code>PREVIOUS</code> exit-only, tracked separately in <code>bot_state.json</code> to eliminate config write races).</li>
+              <li>Validates entry spreads using projected limit prices (<code>OFFSET_TICKS</code>), <code>$400</code> Extended L2 VWAP, <code>$200</code> Backpack L1 depth, and a stateless <code>2.0s</code> volatility guard.</li>
+              <li><strong>Output:</strong> <code>full_logs.csv</code> (27 columns) with 5 strictly verified statuses (<code>SENT</code>, <code>FILLED</code>, <code>PARTIALLY_FILLED</code>, <code>CANCELLED</code> strictly via WS confirmation, <code>REJECTED</code>).</li>
+            </ul>
+          </div>
+
+          <div class="phase-block">
+            <h4>Phase 5: Cloud Serving, Monitoring &amp; Disaster Recovery</h4>
+            <ul>
+              <li><code>current_token_ticker.py</code>: Dedicated high-precision <code>$400</code> Dual VWAP collector for the active token &rarr; <code>current_token_ticks.csv</code>.</li>
+              <li><code>intraday_analytics.py</code>: Triggered every 15 min by <code>sync_to_cloud.py</code>; uses binary bisection disk seek from <code>06:00</code> on <code>ticks_b_e.csv</code> to compute live intraday cycle stats &rarr; <code>intraday_top5_performance.csv</code>.</li>
+              <li><code>sync_to_cloud.py</code> (every 15 min): Slices <code>full_logs.csv</code> for the active session using exact base-symbol matching &rarr; <code>live_trade_logs.csv</code>, and uploads all 6 analytical CSVs to Google Cloud Storage.</li>
+              <li><code>monitor.py</code> (every 60s): Inspects Linux <code>/proc/&lt;pid&gt;/cmdline</code> directly (zero <code>pgrep</code> substring collisions) and pushes <code>status.json</code> to GCS for the website's live status bar.</li>
+              <li><code>backup_to_telegram.py</code> (daily at 06:00): Runs <code>pg_dump</code> on <code>tokens_archive</code>, compresses core logs, archives, and configs into <code>.zip</code> (excluding raw ticks and <code>.env</code>), and delivers it to Telegram.</li>
+              <li><strong>Power BI &amp; GitHub Pages (<code>daneeeelk.online</code>):</strong> Consumes the 6 GCS CSVs and <code>status.json</code> to power live dashboards.</li>
+            </ul>
+          </div>
+
+          <h3>4. Core Data Schemas</h3>
+
+          <div class="schema-block">
+            <div class="schema-title"><code>ticks_b_e.csv</code> &amp; PostgreSQL <code>ticks_bp_ext</code> (10 Columns, Indexed on <code>(symbol, ts)</code>)</div>
+            <div class="schema-cols">id, local_time, ts, symbol, bp_bid_vwap, bp_ask_vwap, ext_bid_vwap, ext_ask_vwap, spr_a, spr_b</div>
+          </div>
+
+          <div class="schema-block">
+            <div class="schema-title"><code>tokens_archive</code> (PostgreSQL &amp; CSV, 18 Columns)</div>
+            <div class="schema-cols">id (PK), date (DATE), symbol, total_rows, good_ask_spreads, good_bid_spreads, avg_ask_lifetime, med_ask_lifetime, avg_bid_lifetime, med_bid_lifetime, total_cycles, avg_cycle_spread, min_cycle_dur, max_cycle_dur, mean_cycle_dur, med_cycle_dur, total_profit_100usd, strategy</div>
+          </div>
+
+          <div class="schema-block">
+            <div class="schema-title"><code>pipeline_telemetry.csv</code> (3 Columns)</div>
+            <div class="schema-cols">id, date, daily_ticks &mdash; Daily count of valid (non-zero) ticks collected across all pairs over the trailing 24h window.</div>
+          </div>
+
+          <div class="schema-block">
+            <div class="schema-title"><code>full_logs.csv</code> (27 Columns)</div>
+            <div class="schema-cols">Local_ID, Local_Time, Timestamp, Strategy, Order_ID, Exchange, Symbol, Type, Status, Side, Qty, Price, Fee, Maker_Taker, Exchange_TS, Latency_MS, Trigger_Spread, min_spread, Realized_Spread, CHUNK_SIZE, OFFSET_TICKS_ENTRY, OFFSET_TICKS_EXIT, ENTRY_CONFIRM_TIME, ENTRY_TOLERANCE, EXIT_SPREAD, EXIT_CONFIRM_TIME, EXIT_TOLERANCE</div>
+          </div>
         </div>
       </div>
+      
       <!-- Panel 2: Detailed Architecture -->
       <div class="card-block arch-panel" data-panel-content="arch" hidden>
         <div class="pipeline-header">
