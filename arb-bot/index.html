@@ -79,87 +79,7 @@
           </div>
         </div>
 
-        <div class="mermaid-wrapper">
-          <pre class="mermaid">
-flowchart LR
-    EX["Backpack & Extended<br/>(Live WebSocket + REST)"]
-
-    B_TBE{"&nbsp;&nbsp;ticker_b_e.py&nbsp;&nbsp;"}
-    B_CTT{"&nbsp;&nbsp;current_token_ticker.py&nbsp;&nbsp;"}
-    B_ANZ{"&nbsp;&nbsp;analyzer.py&nbsp;&nbsp;"}
-    B_TC{"&nbsp;&nbsp;token_chooser.py&nbsp;&nbsp;"}
-    B_BOT{"&nbsp;&nbsp;be_bot.py&nbsp;&nbsp;"}
-    B_IA{"&nbsp;&nbsp;intraday_analytics.py&nbsp;&nbsp;"}
-    B_SYNC{"&nbsp;&nbsp;sync_to_cloud.py&nbsp;&nbsp;"}
-
-    F_TBE["ticks_b_e.csv"]
-    F_CTT["current_token_ticks.csv"]
-    F_TOKENS_ARC["tokens_archive.csv"]
-    F_TEL["pipeline_telemetry.csv"]
-    F_INT["intraday_top5_performance.csv"]
-    F_INT_ARC["intraday_top5_performance_archive.csv"]
-    F_SEL["selected_token_stats.csv"]
-    F_FULL["full_logs.csv"]
-    F_LIVE["live_trade_logs.csv"]
-
-    GCS[("Cloud Bucket")]
-    PBI(["Power BI<br/>Dashboards"])
-
-    EX --> B_TBE
-    B_TBE --> F_TBE
-
-    EX --> B_CTT
-    B_CTT --> F_CTT
-
-    F_TBE --> B_ANZ
-    F_INT --> B_ANZ
-    B_ANZ -->|Stops / Resets / Restarts| B_CTT
-    B_ANZ -->|Clears / Resets| F_CTT
-    B_ANZ -->|Triggers| B_TC
-    B_ANZ --> F_TOKENS_ARC
-    B_ANZ --> F_TEL
-    B_ANZ --> F_INT_ARC
-
-    F_TOKENS_ARC --> B_TC
-    B_TC --> F_SEL
-
-    EX --> B_BOT
-    B_BOT --> F_FULL
-
-    F_TBE --> B_IA
-    F_SEL --> B_IA
-    B_IA --> F_INT
-    F_INT --> GCS
-
-    F_CTT --> B_SYNC
-    F_FULL --> B_SYNC
-    F_SEL --> B_SYNC
-    F_TOKENS_ARC --> B_SYNC
-    F_TEL --> B_SYNC
-    B_SYNC -->|Every 15 min| B_IA
-    B_SYNC --> F_LIVE
-    F_LIVE --> GCS
-    B_SYNC --> GCS
-
-    GCS --> PBI
-
-    classDef bot fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a;
-    classDef csv fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a;
-    classDef exch fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,stroke-dasharray:5 4,color:#0f172a;
-    classDef dest fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#0f172a;
-    classDef pbi fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#0f172a;
-
-    class B_TBE,B_CTT,B_ANZ,B_TC,B_BOT,B_IA,B_SYNC bot;
-    class F_TBE,F_CTT,F_TOKENS_ARC,F_TEL,F_INT,F_INT_ARC,F_SEL,F_FULL,F_LIVE csv;
-    class EX exch;
-    class GCS dest;
-    class PBI pbi;
-
-    linkStyle 0,2,4,5,12,14,16,17,20,21,22,23,24 stroke:#16a34a,stroke-width:2px;
-    linkStyle 1,3,7,9,10,11,13,15,18,19,26,27,28,29 stroke:#dc2626,stroke-width:2px;
-    linkStyle 6,8,25 stroke:#eab308,stroke-width:2px;
-          </pre>
-        </div>
+        <div class="mermaid-wrapper" id="mermaid-wrapper"></div>
       </div>
 
       <!-- Panel 3: Data Case Studies -->
@@ -185,14 +105,14 @@ flowchart LR
         <iframe
           class="pbi-iframe pbi-iframe--4-3"
           title="Data Pipeline Scale & Telemetry"
-          data-src="https://app.powerbi.com/view?r=eyJrIjoiYWM0Y2U4M2MtYTNkMy00NzE1LTlkYzItYmE1NjVlYjVjMmNhIiwidCI6IjZhM2Q2MmExLWY5YjYtNGRiNC05ZWMxLTQwMDM3MmQ4NjhjMCIsImMiOjl9"
+          data-src="PASTE_POWER_BI_URL_HERE"
           allowfullscreen="true"
         ></iframe>
         <p class="data-lineage">Data Lineage: [Source CSV / Bot name -- to be filled]</p>
       </div>
     </section>
 
-   <!-- SLIDE 3: Live Execution -->
+    <!-- SLIDE 3: Live Execution -->
     <section class="slide" data-slide-index="2">
       <div class="slide__header">
         <h1 class="slide__title">Live Execution &amp; Trade Analytics</h1>
@@ -202,7 +122,7 @@ flowchart LR
         <iframe
           class="pbi-iframe pbi-iframe--cards"
           title="Trade Analytics KPIs"
-          data-src="https://app.powerbi.com/view?r=eyJrIjoiZjI4YzcyYjItNGVmZS00YjY3LTkyMGQtZWQwOWVkMjI2MDNjIiwidCI6IjZhM2Q2MmExLWY5YjYtNGRiNC05ZWMxLTQwMDM3MmQ4NjhjMCIsImMiOjl9"
+          data-src="PASTE_CARDS_POWER_BI_URL_HERE"
           allowfullscreen="true"
         ></iframe>
         <p class="data-lineage">Data Lineage: [Source CSV / Bot name -- to be filled]</p>
@@ -212,7 +132,7 @@ flowchart LR
         <iframe
           class="pbi-iframe pbi-iframe--16-9"
           title="Spreads & Orders Chart"
-          data-src="https://app.powerbi.com/view?r=eyJrIjoiMjY5OTAyZmUtZTRjMC00YTIxLWI2ZWEtMmVmZmY2M2IzZjk1IiwidCI6IjZhM2Q2MmExLWY5YjYtNGRiNC05ZWMxLTQwMDM3MmQ4NjhjMCIsImMiOjl9"
+          data-src="PASTE_SPREADS_POWER_BI_URL_HERE"
           allowfullscreen="true"
         ></iframe>
         <p class="data-lineage">Data Lineage: [Source CSV / Bot name -- to be filled]</p>
@@ -266,6 +186,7 @@ flowchart LR
       <a href="https://github.com/DaneeeelK" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
     </div>
   </footer>
+
   <div class="mermaid-tooltip" id="mermaid-tooltip" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script src="app.js"></script>
