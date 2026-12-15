@@ -201,28 +201,38 @@ function findNodeKey(nodeEl) {
 async function initPipelineDiagram() {
   if (typeof mermaid === "undefined") return;
 
+  const wrapper = document.querySelector(".mermaid-wrapper");
+  const preEl = wrapper ? wrapper.querySelector(".mermaid") : null;
+  if (!preEl) return;
+
+  const diagramCode = preEl.textContent.trim();
+
   mermaid.initialize({
     startOnLoad: false,
     theme: "base",
     themeVariables: {
-      fontSize: "20px"
+      fontSize: "16px"
     },
     securityLevel: "loose",
     flowchart: {
       useMaxWidth: true,
       htmlLabels: true,
       curve: "basis",
-      nodeSpacing: 24,
-      rankSpacing: 38,
-      padding: 12
+      nodeSpacing: 28,
+      rankSpacing: 44,
+      padding: 10
     }
   });
 
-  await mermaid.run({ querySelector: ".mermaid" });
+  // Wait one frame so container dimensions are calculated after unhiding
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  const { svg } = await mermaid.render("arb-pipeline-svg", diagramCode);
+  wrapper.innerHTML = svg;
 
   const tooltip = document.getElementById("mermaid-tooltip");
   const detailsBox = document.getElementById("pipeline-details");
-  const svgNodes = document.querySelectorAll(".mermaid-wrapper .node");
+  const svgNodes = wrapper.querySelectorAll(".node");
 
   svgNodes.forEach((nodeEl) => {
     const key = findNodeKey(nodeEl);
