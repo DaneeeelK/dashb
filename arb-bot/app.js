@@ -82,8 +82,8 @@ document.addEventListener("keydown", (event) => {
 
 // --- Slide 1 sub-panel switcher ---
 const tldrByPanel = {
-  desc: "[Short TL;DR for Project description will go here]",
-  arch: "[Short TL;DR for Detailed Architecture will go here]",
+  desc: "The project compares assets across two exchanges and attempts to capitalize on profitable price differences, while simultaneously gathering a large volume of data; this data is then processed and transformed into new insights that help refine the parameters and characteristics of the project's components.",
+  arch: "Raw data from the exchanges (token names, timestamps, and prices) is collected and processed by a pipeline of bots. Based on this data, the trading bot runs and generates new data of its own. All of the data is then saved to a server and sent to Power BI dashboards.",
   cases: "[Short TL;DR for Data Case Studies will go here]",
   sql: "[Short TL;DR for SQL & Code on GitHub will go here]"
 };
