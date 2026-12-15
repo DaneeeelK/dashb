@@ -200,79 +200,79 @@ flowchart LR
 const nodeDescriptions = {
   EX: {
     title: "Backpack & Extended",
-    text: "Live WebSocket streams & REST API market data."
+    text: "Perp DEXs. Backpack (Maker, Post-Only 0.02% fee, price leader) &amp; Extended (Taker, IOC 0.025% fee). Live L2 WebSocket + REST."
   },
   B_TBE: {
     title: "ticker_b_e.py",
-    text: "Collects market ticks across pairs. [Add frequency / details]"
+    text: "24/7 collector (Core 0). Discovers crypto USDC perp pairs &gt;= $750k 24h vol hourly; computes $400 Dual VWAP &rarr; ticks_b_e.csv."
   },
   B_CTT: {
     title: "current_token_ticker.py",
-    text: "Streams high-frequency ticks for the active token."
+    text: "Dedicated high-precision $400 Dual VWAP collector for the active token (Core 0). Reset &amp; restarted daily at 06:00 by analyzer.py."
   },
   B_ANZ: {
     title: "analyzer.py",
-    text: "Evaluates spreads, resets tickers, and triggers token selection."
+    text: "Daily 06:00 ETL &amp; backtest (Core 0). Bulk-loads ticks to PostgreSQL, runs LEAD-corrected Gaps &amp; Islands, updates archives, triggers token_chooser.py."
   },
   B_TC: {
     title: "token_chooser.py",
-    text: "Scores and selects the optimal trading pair."
+    text: "Queries PostgreSQL using liveness (&lt; 12m, &gt; 7h), symmetry (0.125-8.0), and momentum ranking; exports TOP-5 &amp; updates config.json (or IDLE)."
   },
   B_BOT: {
     title: "be_bot.py",
-    text: "Execution bot placing and managing arbitrage orders."
+    text: "Execution bot isolated on CPU Core 1. Polls config.json every 30s; manages PRIMARY + exit-only PREVIOUS slots with a 2.0s volatility guard."
   },
   B_IA: {
     title: "intraday_analytics.py",
-    text: "Aggregates top-5 intraday token performance every 15 min."
+    text: "Triggered every 15m by sync_to_cloud.py. Uses binary bisection disk seek from 06:00 on ticks_b_e.csv for live intraday cycle stats."
   },
   B_SYNC: {
     title: "sync_to_cloud.py",
-    text: "Syncs CSV logs and telemetry to Cloud Bucket."
+    text: "Runs every 15m (Core 0). Slices full_logs.csv by active symbol &rarr; live_trade_logs.csv, triggers intraday_analytics.py, uploads 6 CSVs to GCS."
   },
   F_TBE: {
     title: "ticks_b_e.csv",
-    text: "Raw market ticks. [Add columns / update rate]"
+    text: "10 columns: [id, local_time, ts, symbol, bp_bid_vwap, bp_ask_vwap, ext_bid_vwap, ext_ask_vwap, spr_a, spr_b]. Loaded into PostgreSQL ticks_bp_ext."
   },
   F_CTT: {
     title: "current_token_ticks.csv",
-    text: "Active pair tick buffer. [Add columns / update rate]"
+    text: "High-frequency $400 Dual VWAP tick buffer for the active pair. Cleared daily at 06:00 by analyzer.py and synced to GCS."
   },
   F_TOKENS_ARC: {
     title: "tokens_archive.csv",
-    text: "Historical archive of analyzed tokens."
+    text: "18 columns: daily Gaps &amp; Islands stats, mean/med lifetimes, cycle counts, duration, net profit per $100, and strategy per symbol."
   },
   F_TEL: {
     title: "pipeline_telemetry.csv",
-    text: "Pipeline health and runtime telemetry logs."
+    text: "3 columns: [id, date, daily_ticks] -- daily count of valid non-zero ticks collected across all pairs over the trailing 24h window."
   },
   F_INT: {
     title: "intraday_top5_performance.csv",
-    text: "Current intraday top-5 token metrics."
+    text: "Live intraday cycle performance for the top-5 pairs, recalculated every 15 min from 06:00 and uploaded to GCS."
   },
   F_INT_ARC: {
     title: "intraday_top5_performance_archive.csv",
-    text: "Historical archive of top-5 intraday snapshots."
+    text: "Historical archive of previous days' intraday top-5 summaries, saved daily at 06:00 by analyzer.py."
   },
   F_SEL: {
     title: "selected_token_stats.csv",
-    text: "Stats for the currently selected trading pair."
+    text: "TOP-5 ranked candidate pairs exported by token_chooser.py for Power BI reporting and GCS sync."
   },
   F_FULL: {
     title: "full_logs.csv",
-    text: "Complete execution and order log."
+    text: "27 columns: full execution log (Order_ID, Status [SENT/FILLED/PARTIALLY_FILLED/CANCELLED/REJECTED], Latency_MS, Realized_Spread, config params)."
   },
   F_LIVE: {
     title: "live_trade_logs.csv",
-    text: "Filtered live trade events synced to cloud."
+    text: "Active session trade logs sliced from full_logs.csv every 15m by sync_to_cloud.py using exact base-symbol matching."
   },
   GCS: {
     title: "Cloud Bucket (GCS)",
-    text: "Stores: current_token_ticks, live_trade_logs, selected_token_stats, tokens_archive, pipeline_telemetry, intraday_top5_performance."
+    text: "Hosts 6 CSVs (current_token_ticks, live_trade_logs, selected_token_stats, tokens_archive, pipeline_telemetry, intraday_top5_performance) + status.json."
   },
   PBI: {
     title: "Power BI Dashboards",
-    text: "Public interactive reports visualizing telemetry and trades."
+    text: "Public Publish-to-Web reports consuming the 6 GCS CSVs to visualize telemetry, live execution, and strategy performance."
   }
 };
 
