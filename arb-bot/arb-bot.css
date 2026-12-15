@@ -527,7 +527,156 @@
   color: var(--text-muted);
   font-weight: 500;
 }
+/* Data Case Studies (Option A cards + expandable details) */
+.cases-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 
+.case-card {
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 20px;
+  background-color: #fafafa;
+}
+
+.case-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.case-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.case-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.case-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--text-main);
+}
+
+.case-tag--blue { background-color: var(--pastel-blue); }
+.case-tag--purple { background-color: var(--pastel-purple); }
+.case-tag--green { background-color: var(--pastel-green); }
+.case-tag--yellow { background-color: var(--pastel-yellow); }
+
+.case-tldr {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.case-tldr ul {
+  margin: 4px 0 0 20px;
+}
+
+.case-tldr li {
+  margin-bottom: 4px;
+}
+
+.case-tldr code,
+.case-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  background-color: #efefef;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.case-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.case-toggle {
+  display: inline-block;
+  list-style: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s ease;
+}
+
+.case-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.case-toggle:hover {
+  opacity: 0.85;
+}
+
+.case-toggle--blue { background-color: var(--pastel-blue); }
+.case-toggle--purple { background-color: var(--pastel-purple); }
+
+.case-body {
+  margin-top: 10px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-main);
+}
+
+.case-body--scroll {
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.case-body h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 14px 0 6px;
+}
+
+.case-body h4:first-child {
+  margin-top: 0;
+}
+
+.case-body p {
+  margin-bottom: 10px;
+}
+
+.sql-code {
+  margin: 0;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #1f2937;
+}
+
+.sql-code code {
+  background: transparent;
+  padding: 0;
+}
 @media (max-width: 768px) {
   .slide1-top {
     flex-direction: column;
