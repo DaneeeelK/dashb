@@ -59,9 +59,9 @@
         <div class="card-block slide1-tldr">
           <h2 class="block-title">TL;DR</h2>
           <p class="placeholder-text" id="tldr-text">The project compares assets across two exchanges and attempts to capitalize on profitable price differences, while simultaneously gathering a large volume of data; this data is then processed and transformed into new insights that help refine the parameters and characteristics of the project's components.</p>
-          <button class="case-select-btn" data-case="case-2" type="button">Case 2: Multi-Exchange Tick Analysis &amp; Pair Selection</button>
+          <div class="case-selector" id="case-selector" hidden>
             <button class="case-select-btn" data-case="case-1" type="button">Case 1: Latency Anomaly &amp; Data Quality Audit</button>
-            <button class="case-select-btn" data-case="case-2" type="button">Case 2: [Upcoming Case Study]</button>
+            <button class="case-select-btn" data-case="case-2" type="button">Case 2: Multi-Exchange Tick Analysis &amp; Pair Selection</button>
             <button class="case-select-btn" data-case="case-3" type="button">Case 3: [Upcoming Case Study]</button>
           </div>
         </div>
@@ -408,7 +408,7 @@ ORDER BY "Timestamp_NS";</code></pre>
               <details class="case-details">
                 <summary class="case-toggle case-toggle--purple">Show SQL Queries</summary>
                 <div class="case-body">
-                  <pre class="sql-code"><code>-- Stage 1: Broad Screening &amp; Bid/Ask Symmetry Filter
+                  <pre class="sql-code"><code><strong class="sql-stage-title">-- Stage 1: Broad Screening &amp; Bid/Ask Symmetry Filter</strong>
 SELECT
     "Symbol",
     COUNT(*) AS total_rows,
@@ -427,7 +427,7 @@ GROUP BY "Symbol"
 HAVING ROUND(((COUNT(*) FILTER (WHERE "Spr_A%" &gt; 0.185) * 100.0) /
               COUNT(*) FILTER (WHERE "Spr_B%" &gt; 0.05))::numeric, 3) BETWEEN 5 AND 2000;
 
--- Stage 2: Gaps &amp; Islands Lifetime &amp; Spread Distribution
+<strong class="sql-stage-title">-- Stage 2: Gaps &amp; Islands Lifetime &amp; Spread Distribution</strong>
 WITH base AS (
     SELECT
         "Timestamp_NS",
@@ -464,7 +464,7 @@ SELECT
     ROUND(MAX(lifetime)::numeric, 3) AS max_lifetime_s
 FROM step_2;
 
--- Stage 3: Sequential Entry-Exit Cycle Reconstruction
+<strong class="sql-stage-title">-- Stage 3: Sequential Entry-Exit Cycle Reconstruction</strong>
 WITH base AS (
     SELECT
         "Timestamp_NS",
