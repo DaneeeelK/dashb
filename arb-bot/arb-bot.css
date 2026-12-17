@@ -756,6 +756,19 @@
   color: var(--text-main);
   white-space: nowrap;
 }
+.sql-stage-title {
+  display: inline-block;
+  font-weight: 700;
+  color: #111827;
+  background-color: var(--pastel-purple);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin: 6px 0 4px;
+}
+
+.sql-stage-title:first-child {
+  margin-top: 0;
+}
 
 @media (max-width: 768px) {
   .slide1-top {
