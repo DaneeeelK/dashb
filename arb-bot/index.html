@@ -34,7 +34,7 @@
       <button class="slide-tab is-active" data-slide="0" role="tab" aria-selected="true">1. Overview &amp; Data Flow</button>
       <button class="slide-tab" data-slide="1" role="tab" aria-selected="false">2. Scale &amp; Telemetry</button>
       <button class="slide-tab" data-slide="2" role="tab" aria-selected="false">3. Live Execution</button>
-      <button class="slide-tab" data-slide="3" role="tab" aria-selected="false">4. Orders &amp; Strategies</button>
+      <button class="slide-tab" data-slide="3" role="tab" aria-selected="false">4. Orders &amp; Strategies &amp; Configs</button>
       <button class="slide-tab" data-slide="4" role="tab" aria-selected="false">5. Skills &amp; Impact</button>
     </div>
   </nav>
@@ -59,7 +59,7 @@
         <div class="card-block slide1-tldr">
           <h2 class="block-title">TL;DR</h2>
           <p class="placeholder-text" id="tldr-text">The project compares assets across two exchanges and attempts to capitalize on profitable price differences, while simultaneously gathering a large volume of data; this data is then processed and transformed into new insights that help refine the parameters and characteristics of the project's components.</p>
-          <div class="case-selector" id="case-selector" hidden>
+          <button class="case-select-btn" data-case="case-2" type="button">Case 2: Multi-Exchange Tick Analysis &amp; Pair Selection</button>
             <button class="case-select-btn" data-case="case-1" type="button">Case 1: Latency Anomaly &amp; Data Quality Audit</button>
             <button class="case-select-btn" data-case="case-2" type="button">Case 2: [Upcoming Case Study]</button>
             <button class="case-select-btn" data-case="case-3" type="button">Case 3: [Upcoming Case Study]</button>
@@ -327,12 +327,340 @@ ORDER BY "Timestamp_NS";</code></pre>
             </div>
           </article>
 
-          <!-- Case 2 placeholder -->
+          <!-- Case 2 -->
           <article class="case-card" data-case-content="case-2" hidden>
             <div class="case-card__header">
-              <h3 class="case-card__title">Case 2: [Upcoming Case Study]</h3>
+              <h3 class="case-card__title">Case 2: Multi-Exchange Tick Analysis &amp; Pair Selection (14 GB / ~445 Hours)</h3>
             </div>
-            <p class="placeholder-text">[Case 2 details will go here]</p>
+
+            <div class="case-tldr">
+              <p><strong>Problem:</strong> After dropping Nado (Case 1), I needed a fast, reliable high-liquidity exchange pair. I evaluated <strong>5 Perp DEXs</strong> (<code>Hyperliquid</code>, <code>Aster</code>, <code>Backpack</code>, <code>Lighter</code>, <code>Extended</code>) across <strong>7 pairs / 10 collection runs</strong> (total of ~445 hours, 14 GB of tick data).</p>
+
+              <div>
+                <strong>SQL Pipeline (PostgreSQL):</strong> Built a 3-stage analytical funnel:
+                <ol class="case-ol">
+                  <li><em>Broad Screening:</em> Threshold counts (<code>COUNT FILTER</code>), bid/ask symmetry checks (<code>HAVING</code>), and top-10% / top-5% spreads (<code>PERCENTILE_CONT</code>).</li>
+                  <li><em>Gaps &amp; Islands:</em> Window-function grouping (<code>RANK() - RANK()</code>) on top coins to measure real spread lifetimes (mean, median) and filter out phantom spikes.</li>
+                  <li><em>Cycle Reconstruction:</em> <code>FULL OUTER JOIN</code> + <code>LAG()</code> state machine (<code>SWITCH_A2B</code> / <code>SWITCH_B2A</code>) to count real alternating Entry&rarr;Exit trading cycles.</li>
+                </ol>
+              </div>
+
+              <div>
+                <strong>Elimination Funnel:</strong>
+                <ul>
+                  <li><strong>Hyperliquid</strong> (<code>HL&ndash;EXT</code>, <code>Aster&ndash;HL</code>): Looked best on paper (327&ndash;536 cycles), but got rejected after digging through the API docs &mdash; a 10k order limit (throttled to 1 order/10s) and <strong>150&ndash;250ms</strong> fill delays at market price.</li>
+                  <li><strong>Lighter</strong> (<code>BP&ndash;Lighter</code>, <code>Aster&ndash;Lighter</code>): Extreme bid/ask skew, dominated by volatility outliers (<code>TRUMP</code>, <code>RIVER</code>), only tiny <strong>3&ndash;6ms</strong> median lifetimes on <code>BP&ndash;Lighter</code>, plus an artificial <strong>140ms</strong> order delay &rarr; rejected.</li>
+                </ul>
+              </div>
+
+              <div>
+                <strong>Finalists Comparison:</strong>
+                <div class="table-scroll">
+                  <table class="case-table">
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Aster&ndash;Extended</th>
+                        <th>Aster&ndash;Backpack</th>
+                        <th>Backpack&ndash;Extended</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Round-trip Fee</strong></td>
+                        <td><strong>0.05%</strong></td>
+                        <td>0.10%</td>
+                        <td>0.09%</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Coins Passing Stage 1</strong></td>
+                        <td>3 <em>(lowered threshold)</em></td>
+                        <td>5 <em>(+1 anomaly)</em></td>
+                        <td><strong>5</strong></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Estimated Cycles</strong></td>
+                        <td>57h: ZEC 18, ETH 8</td>
+                        <td>21h: ZEC 61, ETH 7</td>
+                        <td>42h: HYPE 43, ETH 20</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Median Entry / Exit (s)</strong></td>
+                        <td>ZEC 0.103 / 0.095<br />ETH 0.143 / 0.126</td>
+                        <td>ZEC 0.063 / 0.044<br />ETH 1.463 / 0.193</td>
+                        <td><strong>HYPE 0.230 / 0.182</strong><br /><strong>ETH 0.152 / 0.111</strong></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <strong>Impact:</strong>
+                <ul>
+                  <li>Selected <strong>Backpack&ndash;Extended</strong> &mdash; best balance of executable median lifetimes, cycles per hour, and existing bot codebase (kept <code>Aster&ndash;Backpack</code> as a potential plan B).</li>
+                  <li>Caught a flaw in my own Stage 3 SQL during EDA (sub-millisecond flicker islands inflating cycle counts), which directly led to adding a <code>50ms</code> confirmation filter in production.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="case-toggles">
+              <details class="case-details">
+                <summary class="case-toggle case-toggle--purple">Show SQL Queries</summary>
+                <div class="case-body">
+                  <pre class="sql-code"><code>-- Stage 1: Broad Screening &amp; Bid/Ask Symmetry Filter
+SELECT
+    "Symbol",
+    COUNT(*) AS total_rows,
+    COUNT(*) FILTER (WHERE "Spr_A%" &gt;= 0.185) AS good_asks,
+    COUNT(*) FILTER (WHERE "Spr_B%" &gt;= 0.025) AS good_bids,
+    MAX("Spr_A%") AS max_spr_ask,
+    MAX("Spr_B%") AS max_spr_bid,
+    ROUND(AVG("Spr_A%")::numeric, 2) AS mean_spr_ask,
+    ROUND(AVG("Spr_B%")::numeric, 2) AS mean_spr_bid,
+    ROUND(PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY "Spr_A%")::numeric, 2) AS perc90_spr_ask,
+    ROUND(PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY "Spr_B%")::numeric, 2) AS perc90_spr_bid,
+    ROUND((PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY "Spr_A%") +
+           PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY "Spr_B%"))::numeric, 4) AS total_90perc_spr
+FROM ticks_h_e
+GROUP BY "Symbol"
+HAVING ROUND(((COUNT(*) FILTER (WHERE "Spr_A%" &gt; 0.185) * 100.0) /
+              COUNT(*) FILTER (WHERE "Spr_B%" &gt; 0.05))::numeric, 3) BETWEEN 5 AND 2000;
+
+-- Stage 2: Gaps &amp; Islands Lifetime &amp; Spread Distribution
+WITH base AS (
+    SELECT
+        "Timestamp_NS",
+        "Spr_A%",
+        RANK() OVER (ORDER BY "Timestamp_NS" ASC) AS rnk
+    FROM ticks_h_e
+    WHERE "Symbol" = 'PUMP'
+),
+isl AS (
+    SELECT
+        *,
+        RANK() OVER (ORDER BY "Timestamp_NS" ASC) AS rnk_spr,
+        rnk - (RANK() OVER (ORDER BY "Timestamp_NS" ASC)) AS isl
+    FROM base
+    WHERE "Spr_A%" &gt; 0.185
+),
+step_2 AS (
+    SELECT
+        isl,
+        (MAX("Timestamp_NS") - MIN("Timestamp_NS")) / 1000000000.0 AS lifetime,
+        AVG("Spr_A%") AS avg_spr
+    FROM isl
+    GROUP BY isl
+    HAVING (MAX("Timestamp_NS") - MIN("Timestamp_NS")) &gt; 0
+)
+SELECT
+    COUNT(isl) AS total_isl,
+    ROUND(AVG(avg_spr)::numeric, 3) AS avg_spr,
+    ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY avg_spr)::numeric, 3) AS med_spr,
+    ROUND(MAX(avg_spr)::numeric, 3) AS max_spr,
+    ROUND(MIN(avg_spr)::numeric, 3) AS min_spr,
+    ROUND(AVG(lifetime)::numeric, 3) AS avg_lifetime_s,
+    ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY lifetime)::numeric, 3) AS med_lifetime_s,
+    ROUND(MAX(lifetime)::numeric, 3) AS max_lifetime_s
+FROM step_2;
+
+-- Stage 3: Sequential Entry-Exit Cycle Reconstruction
+WITH base AS (
+    SELECT
+        "Timestamp_NS",
+        "Spr_A%",
+        "Spr_B%",
+        RANK() OVER (ORDER BY "Timestamp_NS" ASC) AS rnk
+    FROM ticks_h_e
+    WHERE "Symbol" = 'PUMP'
+),
+isl_ask AS (
+    SELECT
+        "Timestamp_NS" AS ts,
+        "Spr_A%" AS spr_ask,
+        RANK() OVER (ORDER BY "Timestamp_NS" ASC) AS rnk_spr,
+        rnk - (RANK() OVER (ORDER BY "Timestamp_NS" ASC)) AS isl_ask
+    FROM base
+    WHERE "Spr_A%" &gt; 0.185
+),
+ask_stats AS (
+    SELECT
+        isl_ask,
+        AVG(spr_ask) AS ask_avg_spr,
+        (MAX(ts) - MIN(ts)) / 1000000000.0 AS ask_lifetime_s
+    FROM isl_ask
+    GROUP BY isl_ask
+),
+isl_bid AS (
+    SELECT
+        "Timestamp_NS" AS ts,
+        "Spr_B%" AS spr_bid,
+        RANK() OVER (ORDER BY "Timestamp_NS" ASC) AS rnk_spr,
+        rnk - (RANK() OVER (ORDER BY "Timestamp_NS" ASC)) AS isl_bid
+    FROM base
+    WHERE "Spr_B%" &gt; 0.025
+),
+bid_stats AS (
+    SELECT
+        isl_bid,
+        AVG(spr_bid) AS bid_avg_spr,
+        (MAX(ts) - MIN(ts)) / 1000000000.0 AS bid_lifetime_s
+    FROM isl_bid
+    GROUP BY isl_bid
+),
+raw AS (
+    SELECT
+        COALESCE(isl_ask.ts, isl_bid.ts) AS ts,
+        isl_ask.spr_ask,
+        isl_ask.isl_ask,
+        isl_bid.spr_bid,
+        isl_bid.isl_bid,
+        CASE
+            WHEN spr_ask &gt; 0 THEN 1
+            ELSE 0
+        END AS aorb
+    FROM isl_ask
+    FULL OUTER JOIN isl_bid
+        ON isl_bid.ts = isl_ask.ts
+    ORDER BY COALESCE(isl_ask.ts, isl_bid.ts) ASC
+),
+less_raw AS (
+    SELECT
+        *,
+        LAG(aorb) OVER (ORDER BY ts ASC) AS prev_aorb
+    FROM raw
+    ORDER BY ts ASC
+),
+switches AS (
+    SELECT
+        *,
+        CASE
+            WHEN aorb &gt; prev_aorb THEN 'SWITCH_B2A'
+            WHEN prev_aorb &gt; aorb THEN 'SWITCH_A2B'
+        END AS switch
+    FROM less_raw
+    LEFT JOIN ask_stats ON ask_stats.isl_ask = less_raw.isl_ask
+    LEFT JOIN bid_stats ON bid_stats.isl_bid = less_raw.isl_bid
+    ORDER BY ts ASC
+)
+SELECT
+    COUNT(*) / 2 AS cycles,
+    ROUND(AVG(COALESCE(bid_avg_spr, ask_avg_spr))::numeric, 4) * 2.0 AS avg_spr_per_cycle,
+    ROUND(AVG(COALESCE(ask_lifetime_s))::numeric, 4) AS avg_entry_time_s,
+    ROUND(AVG(COALESCE(bid_lifetime_s))::numeric, 4) AS avg_exit_time_s,
+    ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY COALESCE(ask_lifetime_s))::numeric, 4) AS med_entry_time_s,
+    ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY COALESCE(bid_lifetime_s))::numeric, 4) AS med_exit_time_s
+FROM switches
+WHERE switch IS NOT NULL;</code></pre>
+                </div>
+              </details>
+
+              <details class="case-details">
+                <summary class="case-toggle case-toggle--blue">Read Full Story</summary>
+                <div class="case-body case-body--scroll">
+                  <h4>Goal &amp; Setup</h4>
+                  <p>
+                    Following the Nado incident, I started looking for a reliable, low-latency, high-liquidity replacement. I shortlisted <strong>Hyperliquid</strong> (the Perp DEX market leader), <strong>Aster</strong> (deep liquidity), <strong>Backpack</strong> (fast execution, and I already had bot code for it), and <strong>Lighter</strong> (a major competitor), while keeping <strong>Extended</strong> by default since the bot was already built for it and its reliability was never an issue.
+                  </p>
+                  <p>
+                    Between Nov 20 and Dec 2, I collected <strong>14 GB of tick data (~445 hours across 10 runs)</strong> covering 7 exchange pairs, imported the massive CSVs into PostgreSQL via DBeaver, and ran each dataset through a <strong>3-stage SQL funnel</strong>:
+                  </p>
+                  <ol>
+                    <li><strong>Stage 1 (Screening):</strong> Check which pairs actually have spreads above fee thresholds, whether they're balanced on both sides (not stuck in a one-sided skew), and compare top-10% spreads to pick 1&ndash;2 balanced coins.</li>
+                    <li><strong>Stage 2 (Gaps &amp; Islands):</strong> Group consecutive above-threshold ticks into "islands" to measure count and duration (mean, median, max) &mdash; separating real tradable imbalances from microsecond phantom spikes.</li>
+                    <li><strong>Stage 3 (Trading Cycles):</strong> Reconstruct alternating Entry &rarr; Exit switches via <code>LAG()</code>. Even thousands of entry and exit islands mean nothing if all entries happen in the morning and all exits happen in the evening (that's just 1 cycle).</li>
+                  </ol>
+
+                  <h4>Round 1 (Nov 20&ndash;28): Hyperliquid vs. Aster vs. Extended</h4>
+                  <p>I started with <code>Hyperliquid&ndash;Extended</code> (~42h), <code>Aster&ndash;Extended</code> (~48h), and <code>Aster&ndash;Hyperliquid</code> (~45h).</p>
+                  <ul>
+                    <li><strong>Hyperliquid&ndash;Extended (42h):</strong> 4 out of 14 pairs passed Stage 1. "PUMP" token looked great: 8,129 ask islands (median <strong>2.3s</strong>), 3,752 bid islands (median <strong>1.38s</strong>), and <strong>~327 potential cycles</strong> at ~0.30% average spread.</li>
+                    <li><strong>Aster&ndash;Extended (~2 days):</strong> Basically only "PUMP" token showed up, and Stage 3 yielded <strong>50 cycles</strong> (6x fewer than HL) with tiny median lifetimes (<code>0.008s / 0.021s</code>) &mdash; virtually untradable.</li>
+                    <li><strong>Aster&ndash;Hyperliquid (~45h):</strong> Too many coins passed initially, so I tightened the bid/ask balance filter from 1:20 to 1:10. "WLFI" token produced <strong>~120 cycles</strong> (~0.30% spread, median <code>1.69s / 1.15s</code>), and Aster offered better liquidity and speed than Extended.</li>
+                  </ul>
+                  <p>To verify, I ran longer <strong>65-hour</strong> collections on Nov 27 (1.84 GB on <code>Aster&ndash;HL</code>, 1.1 GB on <code>HL&ndash;EXT</code>).</p>
+                  <ul>
+                    <li><strong>Aster&ndash;HL:</strong> "HYPE" token hit <strong>273 cycles</strong> (0.27% spread, med <code>0.74s / 0.38s</code>), "BNB" token hit <strong>86 cycles</strong>.</li>
+                    <li><strong>HL&ndash;EXT:</strong> "HYPE" token beat that with <strong>337 cycles</strong> (med <code>1.20s / 1.08s</code>), and "XMR" token hit <strong>536 cycles</strong> (0.32% spread). So, the <code>HL&ndash;EXT</code> pair won on paper and saved rewriting both legs &mdash; so on Nov 27 I decided to swap Nado for Hyperliquid.</li>
+                  </ul>
+
+                  <h4>The Nov 28 Plot Twist</h4>
+                  <p>Digging deeper into Hyperliquid's API docs killed the plan overnight:</p>
+                  <ol>
+                    <li><strong>10k order cap:</strong> If orders don't fill, HL throttles you to <strong>1 order every 10 seconds</strong> &mdash; completely unusable for a Maker leg.</li>
+                    <li><strong>Hidden execution lag &amp; slippage:</strong> Orders take <strong>150&ndash;250ms</strong> to finalize and fill at the <em>current</em> market price (not the price you sent), plus another ~100&ndash;150ms for status updates (~0.4s total). In arbitrage, prices swing against you during those 250ms and wipe out profits.</li>
+                  </ol>
+
+                  <h4>Round 2 (Nov 30): Re-testing Aster&ndash;Extended (57h, ~2 GB)</h4>
+                  <p>
+                    With Hyperliquid out (for both legs), <code>Aster&ndash;Extended</code> remained the only viable option from Round 1. Because its Maker fee is 0% on both legs (0.05% per full cycle), I lowered the Stage 1&ndash;2 thresholds to <code>0.175% / 0.015%</code> and checked the 95th percentile spreads instead of 90th, which was too low.
+                  </p>
+                  <p>
+                    Even with lowered bars, results were thin: only 3 coins qualified ("BTC", "ETH", "ZEC"), and prices stayed nearly identical most of the time. "ZEC" produced just <strong>18 cycles</strong> (0.27% spread, med <code>0.10s / 0.10s</code>), "ETH" <strong>8 cycles</strong>, and "BTC" <strong>4 cycles</strong>.
+                  </p>
+                  <p>
+                    <strong>Important Catch:</strong> While analyzing this batch, I realized my Stage 3 SQL didn't filter out sub-millisecond flicker islands yet &mdash; meaning tiny noise spikes were being counted as real islands and pulling down the median lifetimes. Even so, low fees and clean speed kept <code>Aster&ndash;Extended</code> as a leader for this Round.
+                  </p>
+
+                  <h4>Round 3 (Dec 2): Testing Backpack &amp; Lighter (4 Pairs)</h4>
+                  <p>
+                    Both newcomers had fast tech stacks, with clear trade-offs: <strong>Backpack</strong> had lower volume and liquidity than Aster/HL (but still higher than Extended), close to zero delays, and existing bot code on my end; <strong>Lighter</strong> had massive liquidity, but restricted me to Taker-only hedging because of an enforced artificial <strong>140ms</strong> execution delay.
+                  </p>
+                  <ul>
+                    <li><strong>Aster&ndash;Backpack (21h, 500 MB):</strong> 5 coins passed (+ "TRUMP" token, skipped as a volatile outlier). "ETH" coin gave <strong>7 cycles</strong> with generous <code>1.46s / 0.19s</code> median lifetimes; "ZEC" gave <strong>61 cycles</strong>, but at <code>0.063s / 0.044s</code> median &mdash; right on the edge of tradable lifetime.</li>
+                    <li><strong>Backpack&ndash;Extended (42h, 900 MB):</strong> 5 balanced coins ("BTC", "ETH", "HYPE", "NEAR", "ZEC"). "HYPE" produced <strong>43 cycles</strong> (0.28% spread, <code>0.23s / 0.18s</code> med) and "ETH" produced <strong>20 cycles</strong> (0.26%, <code>0.15s / 0.11s</code> med).</li>
+                    <li><strong>Backpack&ndash;Lighter (21h, 830 MB) &mdash; Rejected:</strong> Massive one-sided bid skew (I had to remove the 1:20 filter just to get data). Only "TRUMP" token passed, and its <strong>622 cycles</strong> had a <code>3&ndash;6ms</code> median lifetime &mdash; impossible for a bot to hit.</li>
+                    <li><strong>Aster&ndash;Lighter (43h, ~2 GB) &mdash; Rejected:</strong> Same story &mdash; extreme bid/ask skew everywhere except hyper-volatile outliers "TRUMP" token (4,065 cycles, <code>0.06s</code> entry med) and some "RIVER" token (516 cycles, <code>0.07s</code> med).</li>
+                  </ul>
+
+                  <h4>Final Decision</h4>
+                  <p>That left 3 viable pairs: <code>Aster&ndash;Extended</code> (0.05% fee), <code>Aster&ndash;Backpack</code> (0.10% fee), and <code>Backpack&ndash;Extended</code> (0.09% fee).</p>
+
+                  <div class="table-scroll">
+                    <table class="case-table">
+                      <thead>
+                        <tr>
+                          <th>Metric</th>
+                          <th>Aster&ndash;Extended</th>
+                          <th>Aster&ndash;Backpack</th>
+                          <th>Backpack&ndash;Extended</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><strong>Round-trip Fee</strong></td>
+                          <td><strong>0.05%</strong></td>
+                          <td>0.10%</td>
+                          <td>0.09%</td>
+                        </tr>
+                        <tr>
+                          <td><strong>Coins Passing Stage 1</strong></td>
+                          <td>3 <em>(lowered threshold)</em></td>
+                          <td>5 <em>(+1 anomaly)</em></td>
+                          <td><strong>5</strong></td>
+                        </tr>
+                        <tr>
+                          <td><strong>Estimated Cycles</strong></td>
+                          <td>57h: ZEC 18, ETH 8</td>
+                          <td>21h: ZEC 61, ETH 7</td>
+                          <td>42h: HYPE 43, ETH 20</td>
+                        </tr>
+                        <tr>
+                          <td><strong>Median Entry / Exit (s)</strong></td>
+                          <td>ZEC 0.103 / 0.095<br />ETH 0.143 / 0.126</td>
+                          <td>ZEC 0.063 / 0.044<br />ETH 1.463 / 0.193</td>
+                          <td><strong>HYPE 0.230 / 0.182</strong><br /><strong>ETH 0.152 / 0.111</strong></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <p>
+                    Since my #1 priority is <strong>collecting reliable trade data</strong> (more clean fills = more data) while minimizing execution risk on bad spreads, I chose <code>Backpack&ndash;Extended</code>. Unlike <code>Aster&ndash;Backpack</code> (where "ZEC" lifetimes are too fast at 44&ndash;63ms) and <code>Aster&ndash;Extended</code> (too few cycles even at lowered thresholds), <code>Backpack&ndash;Extended</code> delivered higher executable cycles per hour and solid median windows (150&ndash;230ms on HYPE and ETH). Plus, having an existing Backpack&ndash;Extended bot meant adapting proven code rather than building from scratch. I kept <code>Aster&ndash;Backpack</code> in reserve in case Extended's trading volume ever dries up.
+                  </p>
+                </div>
+              </details>
+            </div>
           </article>
 
           <!-- Case 3 placeholder -->
@@ -405,7 +733,7 @@ ORDER BY "Timestamp_NS";</code></pre>
     <!-- SLIDE 4: Orders & Strategies -->
     <section class="slide" data-slide-index="3">
       <div class="slide__header">
-        <h1 class="slide__title">Orders &amp; Strategies</h1>
+        <h1 class="slide__title">Orders &amp; Strategies &amp; Configs</h1>
       </div>
 
       <div class="dashboard-box">
