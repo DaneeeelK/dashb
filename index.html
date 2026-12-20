@@ -3,19 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DaneeeelK — Data Analytics Portfolio</title>
+  <title>Daniil K. (daneeeelk) — Data Analyst Portfolio</title>
+  <meta name="description" content="Daniil K. Data Analyst Portfolio Website" />
+  <link rel="canonical" href="https://www.daneeeelk.online/" />
   <link rel="icon" type="image/webp" href="sticker.webp" />
+
+  <!-- Open Graph tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.daneeeelk.online/" />
+  <meta property="og:title" content="Daniil K. (daneeeelk) — Data Analyst Portfolio" />
+  <meta property="og:description" content="Daniil K. Data Analyst Portfolio Website" />
+
+  <!-- Structured Data for Google & AI crawlers -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "url": "https://www.daneeeelk.online/",
+    "mainEntity": {
+      "@type": "Person",
+      "name": "Daniil K.",
+      "alternateName": "daneeeelk",
+      "jobTitle": "Data Analyst",
+      "url": "https://www.daneeeelk.online/",
+      "knowsAbout": [
+        "SQL",
+        "PostgreSQL",
+        "Python (Pandas)",
+        "Power BI",
+        "Data Analytics",
+        "Data Pipelines"
+      ],
+      "sameAs": [
+        "https://github.com/DaneeeelK",
+        "https://www.linkedin.com/in/daniil-kuznetcov-b967b6334/"
+      ]
+    }
+  }
+  </script>
+
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="page-wrapper">
   <main class="landing-main">
-    <section class="projects-grid" aria-label="Projects">
-      <a href="arb-bot/" class="project-card project-card--active">
-        <span class="project-card__title">Arb-bot</span>
-      </a>
+    <h1 class="landing-top-title">Daniil K. &mdash; Data Analyst Portfolio</h1>
 
-      <div class="project-card project-card--disabled" aria-disabled="true">
-        <span class="project-card__title">Massive A/B test</span>
+    <section class="landing-cascade" aria-label="Introduction and Projects">
+      <p class="cascade-line step-1">Hello there.</p>
+
+      <p class="cascade-line step-2">
+        I'm Daniil, and this is my data analytics portfolio website.
+      </p>
+
+      <div class="cascade-line step-3">
+        <p class="intro-skills">
+          Here I showcase my projects and skills in working with large datasets, writing analytical PostgreSQL queries, Pandas analytics scripts, building live Power BI dashboards, running A/B tests and statistical analysis, working with AI, and a bit of web development.
+        </p>
+        <p class="intro-disclaimer">
+          Please note that the trading project here is used strictly as a production source of high-frequency data, not as a commercial crypto service.
+        </p>
+      </div>
+
+      <p class="cascade-line step-4 projects-lead">Check out a few of my projects:</p>
+
+      <div class="projects-stack" aria-label="Projects">
+        <div class="project-row step-5">
+          <a href="arb-bot/" class="project-card project-card--active">
+            <span class="project-card__title">Arb-bot</span>
+          </a>
+          <p class="project-desc">
+            High-Frequency Data Pipeline &amp; Execution Analytics &mdash; PostgreSQL, Python (Pandas), Data Pipelines, Power BI
+          </p>
+        </div>
+
+        <div class="project-row step-6">
+          <div class="project-card project-card--disabled" aria-disabled="true">
+            <span class="project-card__title">Massive A/B test</span>
+          </div>
+          <p class="project-desc project-desc--muted">
+            In progress
+          </p>
+        </div>
       </div>
     </section>
   </main>
