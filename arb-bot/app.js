@@ -8,12 +8,30 @@ const counterEl = document.getElementById("slide-counter");
 
 let currentSlide = 0;
 
+const slideEventNames = [
+  "slide-1-overview",
+  "slide-2-scale",
+  "slide-3-live-execution",
+  "slide-4-orders-configs",
+  "slide-5-skills-impact"
+];
+
+function trackEvent(eventName, eventTitle) {
+  if (window.goatcounter && typeof window.goatcounter.count === "function") {
+    window.goatcounter.count({
+      path: eventName,
+      title: eventTitle || eventName,
+      event: true
+    });
+  }
+}
+
 if (typeof mermaid !== "undefined") {
   mermaid.initialize({
     startOnLoad: false,
     theme: "base",
     themeVariables: {
-      fontSize: "24px"
+      fontSize: "16px"
     },
     securityLevel: "loose",
     flowchart: {
@@ -53,6 +71,9 @@ function goToSlide(newIndex) {
       iframe.src = iframe.dataset.src;
     }
   });
+
+  const eventName = slideEventNames[currentSlide] || `slide-${currentSlide + 1}`;
+  trackEvent(eventName, tabs[currentSlide].textContent.trim());
 
   updateControls();
 }
@@ -124,6 +145,8 @@ panelBtns.forEach((btn) => {
       });
     }
 
+    trackEvent(`panel-${target}`, btn.textContent.trim());
+
     if (target === "arch" && !diagramRendered) {
       diagramRendered = true;
       initPipelineDiagram();
@@ -146,6 +169,22 @@ caseSelectBtns.forEach((btn) => {
     caseCards.forEach((card) => {
       card.hidden = card.dataset.caseContent !== targetCase;
     });
+
+    trackEvent(`case-select-${targetCase}`, btn.textContent.trim());
+  });
+});
+
+document.querySelectorAll("details.case-details").forEach((detailsEl) => {
+  detailsEl.addEventListener("toggle", () => {
+    if (!detailsEl.open) return;
+
+    const parentCase = detailsEl.closest("[data-case-content]");
+    const caseId = parentCase ? parentCase.dataset.caseContent : "case";
+    const summaryEl = detailsEl.querySelector("summary");
+    const summaryText = summaryEl ? summaryEl.textContent.toLowerCase() : "";
+    const type = summaryText.includes("sql") ? "sql" : "story";
+
+    trackEvent(`${caseId}-${type}`, `Opened ${caseId} ${type}`);
   });
 });
 
@@ -364,6 +403,7 @@ async function initPipelineDiagram() {
 
     nodeEl.addEventListener("click", () => {
       detailsBox.innerHTML = `<strong>${info.title}:</strong> ${info.text}`;
+      trackEvent(`diagram-node-${key}`, `Node: ${info.title}`);
     });
   });
 
