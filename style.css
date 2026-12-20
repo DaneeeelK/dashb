@@ -4,7 +4,7 @@
   --text-muted: #666666;
   --border-light: #eeeeee;
 
-  /* Пастельная палитра со скриншота */
+  /* Pastel palette */
   --pastel-blue: #bae0ff;
   --pastel-blue-hover: #a8d6fc;
   --pastel-gray: #e7e7e7;
@@ -33,33 +33,83 @@ body {
   flex-direction: column;
 }
 
-/* Основная область главной страницы */
+/* Landing page layout */
 .landing-main {
   flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 15vh 20px 40px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 44px 24px 60px;
 }
 
-.projects-grid {
+.landing-top-title {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 52px;
+}
+
+.landing-cascade {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 24px;
-  width: 100%;
-  max-width: 640px;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cascade-line {
+  font-size: 16px;
+  color: var(--text-main);
+}
+
+.step-1 { margin-left: 20px; }
+.step-2 { margin-left: 70px; }
+.step-3 { margin-left: 120px; max-width: 660px; }
+.step-4 { margin-left: 170px; margin-top: 22px; }
+.step-5 { margin-left: 220px; }
+.step-6 { margin-left: 270px; }
+
+.intro-skills {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.intro-disclaimer {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #b91c1c;
+}
+
+.projects-lead {
+  font-weight: 500;
+}
+
+.projects-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.project-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .project-card {
-  width: 280px;
-  height: 136px;
+  width: 220px;
+  height: 88px;
+  flex-shrink: 0;
   border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
@@ -84,7 +134,18 @@ body {
   user-select: none;
 }
 
-/* Постоянный футер со ссылками */
+.project-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-main);
+  max-width: 440px;
+}
+
+.project-desc--muted {
+  color: var(--text-muted);
+}
+
+/* Persistent footer */
 .site-footer {
   border-top: 1px solid var(--border-light);
   padding: 16px 24px;
@@ -109,14 +170,33 @@ body {
   color: var(--text-main);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 820px) {
   .landing-main {
-    padding-top: 10vh;
+    padding: 32px 20px 44px;
+  }
+
+  .landing-top-title {
+    margin-bottom: 32px;
+  }
+
+  .step-1,
+  .step-2,
+  .step-3,
+  .step-4,
+  .step-5,
+  .step-6 {
+    margin-left: 0;
+  }
+
+  .project-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 
   .project-card {
     width: 100%;
-    max-width: 320px;
-    height: 112px;
+    max-width: 280px;
+    height: 76px;
   }
 }
