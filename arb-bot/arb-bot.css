@@ -769,6 +769,10 @@
 .sql-stage-title:first-child {
   margin-top: 0;
 }
+.case-table__total td {
+  background-color: #f3f4f6;
+  border-top: 2px solid #d1d5db;
+}
 
 @media (max-width: 768px) {
   .slide1-top {
