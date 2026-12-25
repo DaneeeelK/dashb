@@ -62,7 +62,7 @@
           <div class="case-selector" id="case-selector" hidden>
             <button class="case-select-btn" data-case="case-1" type="button">Case 1: Latency Anomaly &amp; Data Quality Audit</button>
             <button class="case-select-btn" data-case="case-2" type="button">Case 2: Multi-Exchange Tick Analysis &amp; Pair Selection</button>
-            <button class="case-select-btn" data-case="case-3" type="button">Case 3: [Upcoming Case Study]</button>
+            <button class="case-select-btn" data-case="case-3" type="button">Case 3: Lead&ndash;Lag Discovery Analysis</button>          
           </div>
         </div>
       </div>
@@ -664,11 +664,269 @@ WHERE switch IS NOT NULL;</code></pre>
           </article>
 
           <!-- Case 3 placeholder -->
+          <!-- Case 3 -->
           <article class="case-card" data-case-content="case-3" hidden>
             <div class="case-card__header">
-              <h3 class="case-card__title">Case 3: [Upcoming Case Study]</h3>
+              <h3 class="case-card__title">Case 3: Lead&ndash;Lag Price Discovery Analysis (Maker vs. Taker Role Assignment)</h3>
             </div>
-            <p class="placeholder-text">[Case 3 details will go here]</p>
+
+            <div class="case-tldr">
+              <p><strong>Problem:</strong> To assign Maker (Leg 1) and Taker (Leg 2) roles on <code>Backpack&ndash;Extended</code>, fees alone aren't enough &mdash; I needed to prove which exchange leads market price moves and which one lags behind.</p>
+              <p><strong>SQL Investigation:</strong> Analyzed <strong>1.5 GB / 60 hours</strong> of tick data across 6 coins (<code>BTC</code>, <code>ETH</code>, <code>HYPE</code>, <code>NEAR</code>, <code>ZEC</code>, <code>SOL</code>) using two PostgreSQL queries (run individually for each of the 6 coins, separately for <code>bids</code> and <code>asks</code>). Grouped spread events into <code>Gaps &amp; Islands</code>, pulled start/peak/end prices per island via <code>ARRAY_AGG(...)[1]</code>, and compared <code>%</code> price moves before vs. after each spread peak (<code>3,162</code> filtered islands total).</p>
+              <div>
+                <strong>Findings:</strong>
+                <ul>
+                  <li><strong><code>Backpack</code> leads &rarr; <code>Extended</code> lags (<code>bp_lead_ext_lag</code>):</strong> <strong>1,208 cases (38.2%)</strong></li>
+                  <li><strong><code>Extended</code> leads &rarr; <code>Backpack</code> lags (<code>ext_lead_bp_lag</code>):</strong> <strong>39 cases (1.2%)</strong> &mdash; a <strong>31:1</strong> lead-lag asymmetry.</li>
+                  <li><strong>Internal mean-reversion (<code>bp_lead_bp_lag</code> / <code>ext_lead_ext_lag</code>):</strong> <strong>1,455 (46.0%)</strong> on Backpack vs. <strong>412 (13.0%)</strong> on Extended (<code>48</code> draws / <code>1.5%</code>).</li>
+                  <li>Overall, Backpack initiated <strong>84.2%</strong> of all significant spread divergences.</li>
+                </ul>
+              </div>
+              <div>
+                <strong>Impact:</strong>
+                <ul>
+                  <li>Assigned <strong>Backpack</strong> as the passive Maker leg (price-discovery leader) and <strong>Extended</strong> as the Taker hedge leg (lagging follower).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="case-toggles">
+              <details class="case-details">
+                <summary class="case-toggle case-toggle--purple">Show SQL Queries</summary>
+                <div class="case-body">
+                  <pre class="sql-code"><code><strong class="sql-stage-title">-- Query 1: Bids Lead-Lag Analysis (Spr_B%, run per coin)</strong>
+WITH base AS (
+    SELECT
+        "Symbol" AS coin,
+        "Timestamp_NS" AS ts,
+        "Spr_B%" AS sprd,
+        "EXT_Bid_VWAP" AS ext_price,
+        "Backpack_Bid_VWAP" AS bp_price,
+        RANK() OVER (ORDER BY "Timestamp_NS" ASC) AS rnk
+    FROM ticks_b_e tabl
+    WHERE "Symbol" = 'BTC'
+),
+isl AS (
+    SELECT
+        *,
+        RANK() OVER (ORDER BY ts ASC) AS rnk_spr,
+        rnk - (RANK() OVER (ORDER BY ts ASC)) AS isl
+    FROM base
+    WHERE sprd &gt; 0
+),
+step_2 AS (
+    SELECT
+        isl,
+        coin,
+        COUNT(*) AS ticks,
+        MAX(sprd) AS spr_peak,
+        (ARRAY_AGG(ext_price ORDER BY sprd DESC, ts ASC))[1] AS peak_ext_price,
+        (ARRAY_AGG(bp_price ORDER BY sprd DESC, ts ASC))[1] AS peak_bp_price,
+        (ARRAY_AGG(ext_price ORDER BY ts ASC))[1] AS ext_start_price,
+        (ARRAY_AGG(bp_price ORDER BY ts ASC))[1] AS bp_start_price,
+        (ARRAY_AGG(ext_price ORDER BY ts DESC))[1] AS ext_end_price,
+        (ARRAY_AGG(bp_price ORDER BY ts DESC))[1] AS bp_end_price,
+        ROUND(((MAX(ts) - MIN(ts)) / 1000000000.0), 4) AS isl_lifetime_s
+    FROM isl
+    GROUP BY isl, coin
+),
+step_3 AS (
+    SELECT
+        *,
+        ABS(peak_ext_price - ext_start_price) / peak_ext_price * 100.0 AS ext_first_diff,
+        ABS(peak_ext_price - ext_end_price) / peak_ext_price * 100.0 AS ext_second_diff,
+        ABS(peak_bp_price - bp_start_price) / peak_bp_price * 100.0 AS bp_first_diff,
+        ABS(peak_bp_price - bp_end_price) / peak_bp_price * 100.0 AS bp_second_diff
+    FROM step_2
+    WHERE spr_peak &gt; 0.12
+      AND (ticks &gt; 50 OR isl_lifetime_s &gt; 0.1)
+),
+step_4 AS (
+    SELECT
+        coin,
+        isl,
+        ticks,
+        CASE
+            WHEN ext_first_diff &gt; bp_first_diff THEN 'ext_starts'
+            WHEN bp_first_diff &gt; ext_first_diff THEN 'bp_starts'
+            ELSE 'draw'
+        END AS who_started,
+        CASE
+            WHEN ext_second_diff &gt; bp_second_diff THEN 'ext_finished'
+            WHEN bp_second_diff &gt; ext_second_diff THEN 'bp_finished'
+            ELSE 'draw'
+        END AS who_finished
+    FROM step_3
+)
+SELECT
+    coin,
+    'bids' AS side,
+    COUNT(*) AS total_cases,
+    COUNT(*) FILTER (WHERE who_started = 'bp_starts' AND who_finished = 'ext_finished') AS bp_lead_ext_lag,
+    COUNT(*) FILTER (WHERE who_started = 'ext_starts' AND who_finished = 'bp_finished') AS ext_lead_bp_lag,
+    COUNT(*) FILTER (WHERE who_started = 'bp_starts' AND who_finished = 'bp_finished') AS bp_lead_bp_lag,
+    COUNT(*) FILTER (WHERE who_started = 'ext_starts' AND who_finished = 'ext_finished') AS ext_lead_ext_lag,
+    COUNT(*) FILTER (WHERE who_started = 'draw' OR who_finished = 'draw') AS draws
+FROM step_4
+GROUP BY coin;
+
+<strong class="sql-stage-title">-- Query 2: Asks Lead-Lag Analysis (Spr_A%, run per coin)</strong>
+WITH base AS (
+    SELECT
+        "Symbol" AS coin,
+        "Timestamp_NS" AS ts,
+        "Spr_A%" AS sprd,
+        "EXT_Ask_VWAP" AS ext_price,
+        "Backpack_Ask_VWAP" AS bp_price,
+        RANK() OVER (ORDER BY "Timestamp_NS" ASC) AS rnk
+    FROM ticks_b_e tabl
+    WHERE "Symbol" = 'BTC'
+),
+isl AS (
+    SELECT
+        *,
+        RANK() OVER (ORDER BY ts ASC) AS rnk_spr,
+        rnk - (RANK() OVER (ORDER BY ts ASC)) AS isl
+    FROM base
+    WHERE sprd &gt;= 0.055
+),
+step_2 AS (
+    SELECT
+        isl,
+        coin,
+        COUNT(*) AS ticks,
+        MAX(sprd) AS spr_peak,
+        (ARRAY_AGG(ext_price ORDER BY sprd DESC, ts ASC))[1] AS peak_ext_price,
+        (ARRAY_AGG(bp_price ORDER BY sprd DESC, ts ASC))[1] AS peak_bp_price,
+        (ARRAY_AGG(ext_price ORDER BY ts ASC))[1] AS ext_start_price,
+        (ARRAY_AGG(bp_price ORDER BY ts ASC))[1] AS bp_start_price,
+        (ARRAY_AGG(ext_price ORDER BY ts DESC))[1] AS ext_end_price,
+        (ARRAY_AGG(bp_price ORDER BY ts DESC))[1] AS bp_end_price,
+        ROUND(((MAX(ts) - MIN(ts)) / 1000000000.0), 4) AS isl_lifetime_s
+    FROM isl
+    GROUP BY isl, coin
+),
+step_3 AS (
+    SELECT
+        *,
+        ABS(peak_ext_price - ext_start_price) / peak_ext_price * 100.0 AS ext_first_diff,
+        ABS(peak_ext_price - ext_end_price) / peak_ext_price * 100.0 AS ext_second_diff,
+        ABS(peak_bp_price - bp_start_price) / peak_bp_price * 100.0 AS bp_first_diff,
+        ABS(peak_bp_price - bp_end_price) / peak_bp_price * 100.0 AS bp_second_diff
+    FROM step_2
+    WHERE spr_peak &gt; 0.175
+      AND (ticks &gt; 50 OR isl_lifetime_s &gt; 0.1)
+),
+step_4 AS (
+    SELECT
+        coin,
+        isl,
+        ticks,
+        CASE
+            WHEN ext_first_diff &gt; bp_first_diff THEN 'ext_starts'
+            WHEN bp_first_diff &gt; ext_first_diff THEN 'bp_starts'
+            ELSE 'draw'
+        END AS who_started,
+        CASE
+            WHEN ext_second_diff &gt; bp_second_diff THEN 'ext_finished'
+            WHEN bp_second_diff &gt; ext_second_diff THEN 'bp_finished'
+            ELSE 'draw'
+        END AS who_finished
+    FROM step_3
+)
+SELECT
+    coin,
+    'asks' AS side,
+    COUNT(*) AS total_cases,
+    COUNT(*) FILTER (WHERE who_started = 'bp_starts' AND who_finished = 'ext_finished') AS bp_lead_ext_lag,
+    COUNT(*) FILTER (WHERE who_started = 'ext_starts' AND who_finished = 'bp_finished') AS ext_lead_bp_lag,
+    COUNT(*) FILTER (WHERE who_started = 'bp_starts' AND who_finished = 'bp_finished') AS bp_lead_bp_lag,
+    COUNT(*) FILTER (WHERE who_started = 'ext_starts' AND who_finished = 'ext_finished') AS ext_lead_ext_lag,
+    COUNT(*) FILTER (WHERE who_started = 'draw' OR who_finished = 'draw') AS draws
+FROM step_4
+GROUP BY coin;</code></pre>
+                </div>
+              </details>
+
+              <details class="case-details">
+                <summary class="case-toggle case-toggle--blue">Read Full Story</summary>
+                <div class="case-body case-body--scroll">
+                  <h4>Goal &amp; Logic</h4>
+                  <p>
+                    When choosing exchanges for the first or second leg (Maker or Taker), it is important to rely not so much on fees as on which exchange is the leader and which is the follower &mdash; that is, which exchange changes prices faster (relative to the rest of the market). As the first leg, you should choose the exchange that reacts fastest to market changes, and as the second leg &mdash; the lagging exchange.
+                  </p>
+                  <p>
+                    To test this, I analyzed a <strong>1.5 GB dataset collected over 60 hours</strong> across 6 coins (<code>BTC</code>, <code>ETH</code>, <code>HYPE</code>, <code>NEAR</code>, <code>ZEC</code>, <code>SOL</code>), running two nearly identical PostgreSQL queries separately for <code>bids</code> and <code>asks</code> (run individually across each of the 6 coins).
+                  </p>
+
+                  <h4>How the SQL Model Works</h4>
+                  <p>
+                    Just like in the earlier case studies, I first grouped above-threshold spreads into <code>Gaps &amp; Islands</code> (<code>sprd &gt; 0</code> with <code>spr_peak &gt; 0.12%</code> for bids; <code>sprd &gt;= 0.055%</code> with <code>spr_peak &gt; 0.175%</code> for asks, filtered to significant events with <code>ticks &gt; 50</code> or <code>lifetime &gt; 0.1s</code>).
+                  </p>
+                  <p>
+                    Inside each island, I extracted the exact prices on both exchanges at three points &mdash; <strong>island start</strong>, <strong>spread peak</strong>, and <strong>island end</strong> &mdash; using <code>ARRAY_AGG(... ORDER BY ...)[1]</code>, and measured which exchange moved more (in <code>%</code>) <strong>before</strong> the peak and <strong>after</strong> the peak:
+                  </p>
+                  <ul>
+                    <li>If Exchange 1 moved more <strong>before</strong> the peak (from island start to max spread), Exchange 1 reacted faster to the market and created the spread.</li>
+                    <li>If Exchange 2 moved more <strong>after</strong> the peak (from max spread to island end), Exchange 2 was the follower &mdash; killing the spread by catching up to market price.</li>
+                  </ul>
+
+                  <h4>Results</h4>
+                  <div class="table-scroll">
+                    <table class="case-table">
+                      <thead>
+                        <tr>
+                          <th>Coin</th>
+                          <th>Side</th>
+                          <th>Total</th>
+                          <th>bp_lead_ext_lag</th>
+                          <th>ext_lead_bp_lag</th>
+                          <th>bp_lead_bp_lag</th>
+                          <th>ext_lead_ext_lag</th>
+                          <th>Draws</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>BTC</td><td>asks</td><td>102</td><td>42</td><td>0</td><td>46</td><td>12</td><td>2</td></tr>
+                        <tr><td>BTC</td><td>bids</td><td>97</td><td>36</td><td>2</td><td>42</td><td>17</td><td>0</td></tr>
+                        <tr><td>ETH</td><td>asks</td><td>109</td><td>32</td><td>2</td><td>56</td><td>19</td><td>0</td></tr>
+                        <tr><td>ETH</td><td>bids</td><td>159</td><td>56</td><td>3</td><td>67</td><td>31</td><td>2</td></tr>
+                        <tr><td>HYPE</td><td>asks</td><td>250</td><td>134</td><td>4</td><td>74</td><td>37</td><td>1</td></tr>
+                        <tr><td>HYPE</td><td>bids</td><td>84</td><td>31</td><td>3</td><td>35</td><td>14</td><td>1</td></tr>
+                        <tr><td>NEAR</td><td>asks</td><td>385</td><td>145</td><td>8</td><td>176</td><td>53</td><td>3</td></tr>
+                        <tr><td>NEAR</td><td>bids</td><td>192</td><td>60</td><td>3</td><td>111</td><td>15</td><td>3</td></tr>
+                        <tr><td>ZEC</td><td>asks</td><td>714</td><td>255</td><td>6</td><td>359</td><td>75</td><td>19</td></tr>
+                        <tr><td>ZEC</td><td>bids</td><td>823</td><td>320</td><td>5</td><td>394</td><td>91</td><td>13</td></tr>
+                        <tr><td>SOL</td><td>asks</td><td>127</td><td>43</td><td>1</td><td>52</td><td>29</td><td>2</td></tr>
+                        <tr><td>SOL</td><td>bids</td><td>120</td><td>54</td><td>2</td><td>43</td><td>19</td><td>2</td></tr>
+                        <tr class="case-table__total">
+                          <td><strong>TOTAL</strong></td>
+                          <td></td>
+                          <td><strong>3162</strong></td>
+                          <td><strong>1208</strong></td>
+                          <td><strong>39</strong></td>
+                          <td><strong>1455</strong></td>
+                          <td><strong>412</strong></td>
+                          <td><strong>48</strong></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <h4>Conclusion</h4>
+                  <p>
+                    The results clearly show that <strong>Backpack</strong> reacts to market moves first in the vast majority of cases, while <strong>Extended</strong> is the lagging follower (<strong>1,208 vs. 39</strong> cross-exchange lead&ndash;lag events &mdash; a <strong>31:1 ratio</strong>).
+                  </p>
+                  <ul>
+                    <li>In <strong>38%</strong> of cases (<code>1,208 / 3,162</code>), wide spreads are caused by Backpack moving ahead of Extended and Extended catching up to close the gap.</li>
+                    <li>In <strong>46%</strong> of cases (<code>1,455 / 3,162</code>), the spike is purely an internal move on Backpack (where Backpack both starts the island and contributes most to closing it).</li>
+                  </ul>
+                  <p>
+                    Based on this analysis, I selected <strong>Backpack</strong> as the Maker leg (Leg 1) and <strong>Extended</strong> as the Taker hedge leg (Leg 2).
+                  </p>
+                </div>
+              </details>
+            </div>
           </article>
         </div>
       </div>
