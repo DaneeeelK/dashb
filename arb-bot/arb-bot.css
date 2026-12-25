@@ -735,18 +735,20 @@
 }
 
 .case-table {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   border-collapse: collapse;
   background-color: #ffffff;
-  border: 1px solid var(--border-light);
+  border: 1px solid #d1d5db;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .case-table th,
 .case-table td {
-  padding: 9px 12px;
+  padding: 5px 10px;
   text-align: left;
-  border-bottom: 1px solid var(--border-light);
+  border: 1px solid #d1d5db;
   vertical-align: top;
 }
 
@@ -755,6 +757,10 @@
   font-weight: 600;
   color: var(--text-main);
   white-space: nowrap;
+}
+
+.case-table tbody tr:hover td {
+  background-color: #f9fafb;
 }
 .sql-stage-title {
   display: inline-block;
