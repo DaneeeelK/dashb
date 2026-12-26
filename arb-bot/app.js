@@ -31,16 +31,16 @@ if (typeof mermaid !== "undefined") {
     startOnLoad: false,
     theme: "base",
     themeVariables: {
-      fontSize: "5px"
+      fontSize: "24px"
     },
     securityLevel: "loose",
     flowchart: {
       useMaxWidth: true,
       htmlLabels: true,
       curve: "basis",
-      nodeSpacing: 28,
-      rankSpacing: 44,
-      padding: 10
+      nodeSpacing: 14,
+      rankSpacing: 16,
+      padding: 6
     }
   });
 }
